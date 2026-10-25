@@ -52,16 +52,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Xaos Beam sul telefono: l'interruttore, il PC abbinato e quelli trovati in
- * rete. Toccando un PC si scrive il PIN che lui mostra nelle impostazioni, e
- * da lì la sua libreria compare in quella del telefono.
+ * Xaos Beam sul telefono: l'interruttore, i PC abbinati e quelli trovati in
+ * rete. Toccando un PC si scrive il PIN che lui mostra nelle impostazioni e
+ * si sceglie se è tuo: la musica dei PC tuoi compare nella libreria del
+ * telefono, quella dei PC di altri si sfoglia a parte.
  */
 @Composable
-fun BeamScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier: Modifier = Modifier) {
     val colors = Xaos.colors
     val enabled by Beam.enabled.collectAsState()
-    val status by Beam.status.collectAsState()
-    val pairing by Beam.pairing.collectAsState()
+    val pairings by Beam.pairings.collectAsState()
+    val statuses by Beam.statuses.collectAsState()
+    val refused by Beam.refused.collectAsState()
     val found by Beam.found.collectAsState()
     val scanning by Beam.scanning.collectAsState()
     var pinFor by remember { mutableStateOf<Beam.Server?>(null) }
@@ -88,7 +90,7 @@ fun BeamScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     Text(if (enabled) t("ACCESO") else t("SPENTO"), style = MaterialTheme.typography.labelLarge, color = colors.ink)
                     Text(
-                        t("Ascolta la libreria del PC in streaming, sulla rete di casa, senza copiarla sul telefono."),
+                        t("Ascolta in streaming la musica dei tuoi PC, e di quelli di altri, sulla rete di casa e senza copiarla sul telefono."),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.inkTertiary,
                     )
@@ -98,18 +100,36 @@ fun BeamScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
 
             if (enabled) {
-                pairing?.let { p ->
+                if (pairings.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    SectionHeader(t("PC ABBINATO"))
+                    SectionHeader(t("PC ABBINATI"), count = pairings.size)
                     Hairline()
+                    Text(
+                        t("MIO: puoi comandarlo e passargli la musica, e i suoi brani compaiono nella libreria. DI ALTRI: puoi ascoltarne la musica, ma nessuno comanda l'altro e i suoi brani restano a parte."),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.inkTertiary,
+                    )
+                }
+                pairings.forEach { p ->
+                    val status = statuses[p.id] ?: Beam.Status.Connecting
                     DeviceLine(
                         name = p.name,
-                        detail = statusText(status) + " · ${p.host}:${p.port}",
+                        detail = when {
+                            p.requestedMine -> t("IN ATTESA DI CONFERMA SUL PC")
+                            p.id in refused -> t("IL PC HA RIFIUTATO")
+                            else -> statusText(status) + " · ${p.host}:${p.port}"
+                        },
                         live = status is Beam.Status.Connected,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PillButton(t("AGGIORNA"), onClick = Beam::refresh, icon = XaosIcons.Sync)
-                        PillButton(t("DIMENTICA"), onClick = Beam::forget)
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        // Diventare tuo lo conferma il PC; tornare di altri vale subito.
+                        PillButton(t("MIO"), onClick = { if (!p.mine && !p.requestedMine) Beam.requestMine(p.id) }, filled = p.mine)
+                        PillButton(t("DI ALTRI"), onClick = { if (p.mine || p.requestedMine) Beam.releaseMine(p.id) }, filled = !p.mine && !p.requestedMine)
+                        if (!p.mine) PillButton(t("SFOGLIA"), onClick = { onBrowse(p.id, p.name) }, icon = XaosIcons.Library)
+                        PillButton(t("DIMENTICA"), onClick = { Beam.forget(p.id) })
                     }
                     if (status == Beam.Status.Revoked) {
                         Text(
@@ -119,8 +139,12 @@ fun BeamScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         )
                     }
                 }
+                if (pairings.isNotEmpty()) {
+                    PillButton(t("AGGIORNA"), onClick = Beam::refresh, icon = XaosIcons.Sync)
+                }
 
-                val others = found.filter { it.id != pairing?.id || status == Beam.Status.Revoked }
+                val paired = pairings.filter { statuses[it.id] != Beam.Status.Revoked }.map { it.id }.toSet()
+                val others = found.filter { it.id !in paired }
                 Spacer(Modifier.height(8.dp))
                 SectionHeader(t("PC IN RETE"), count = others.size) {
                     if (scanning) Text(t("RICERCA…"), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
@@ -128,7 +152,7 @@ fun BeamScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 Hairline()
                 if (others.isEmpty()) {
                     Text(
-                        if (pairing == null) t("Nessun PC trovato. Su Xaos per PC: Impostazioni → Xaos Beam, accendilo. PC e telefono devono stare sulla stessa rete Wi-Fi.")
+                        if (pairings.isEmpty()) t("Nessun PC trovato. Su Xaos per PC: Impostazioni → Xaos Beam, accendilo. PC e telefono devono stare sulla stessa rete Wi-Fi.")
                         else t("Nessun altro PC in rete."),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.inkTertiary,
@@ -147,7 +171,7 @@ fun BeamScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     PillButton(t("INSERISCI INDIRIZZO"), onClick = { askAddress = true })
                 }
                 Text(
-                    t("I brani del PC compaiono nella libreria insieme a quelli del telefono, con lo stesso aspetto: si cercano, si mettono in coda e nelle playlist. Quelli che il telefono ha già suonano dalla copia locale."),
+                    t("I brani dei tuoi PC compaiono nella libreria insieme a quelli del telefono, con lo stesso aspetto: si cercano, si mettono in coda e nelle playlist. Quelli che il telefono ha già suonano dalla copia locale."),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.inkTertiary,
                 )
@@ -192,6 +216,7 @@ private fun DeviceLine(name: String, detail: String, live: Boolean, onClick: (()
 private fun PinDialog(server: Beam.Server, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var pin by remember { mutableStateOf("") }
+    var mine by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val ready = pin.length == PIN_LENGTH && !busy
@@ -218,6 +243,17 @@ private fun PinDialog(server: Beam.Server, onDismiss: () -> Unit) {
                     supportingText = error?.let { { Text(it) } },
                     colors = beamFieldColors(),
                 )
+                Text(t("DI CHI È?"), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PillButton(t("MIO"), onClick = { mine = true }, filled = mine)
+                    PillButton(t("DI ALTRI"), onClick = { mine = false }, filled = !mine)
+                }
+                Text(
+                    if (mine) t("È un tuo PC: dopo la conferma sul PC i suoi brani compariranno nella libreria e potrai comandarlo.")
+                    else t("È il PC di qualcun altro: potrai ascoltarne la musica, ma nessuno comanderà l'altro e i suoi brani resteranno a parte."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Xaos.colors.inkTertiary,
+                )
             }
         },
         confirmButton = {
@@ -226,7 +262,7 @@ private fun PinDialog(server: Beam.Server, onDismiss: () -> Unit) {
                 onClick = {
                     busy = true
                     scope.launch {
-                        Beam.pair(server, pin)
+                        Beam.pair(server, pin, mine)
                             .onSuccess { onDismiss() }
                             .onFailure { error = it.message ?: t("abbinamento non riuscito"); busy = false }
                     }
@@ -295,6 +331,41 @@ private fun AddressDialog(onDismiss: () -> Unit, onFound: (Beam.Server) -> Unit)
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(t("ANNULLA"), style = MaterialTheme.typography.titleMedium, color = Xaos.colors.inkSecondary)
+            }
+        },
+    )
+}
+
+/** Un PC chiede se questo telefono è suo: si conferma o si rifiuta. */
+@Composable
+fun BeamOwnershipDialog(pcName: String, onAnswer: (Boolean) -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        containerColor = Xaos.colors.surface,
+        shape = RoundedCornerShape(24.dp),
+        title = { Text(pcName.uppercase(), style = MaterialTheme.typography.titleLarge, color = Xaos.colors.ink) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    t("Questo PC chiede di riconoscere questo telefono come tuo. Se il PC è davvero tuo, conferma: potrete comandarvi a vicenda e la sua musica entrerà nella libreria del telefono."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Xaos.colors.inkSecondary,
+                )
+                Text(
+                    t("Se non lo riconosci, rifiuta: resterà un PC di altri, che può solo ascoltare la tua musica."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Xaos.colors.inkTertiary,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onAnswer(true) }) {
+                Text(t("CONFERMA"), style = MaterialTheme.typography.titleMedium, color = Xaos.colors.accentInk)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onAnswer(false) }) {
+                Text(t("RIFIUTA"), style = MaterialTheme.typography.titleMedium, color = Xaos.colors.inkSecondary)
             }
         },
     )

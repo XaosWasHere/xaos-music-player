@@ -169,6 +169,8 @@ private sealed interface Destination {
     data object Theme : Destination
     data object Settings : Destination
     data object Beam : Destination
+    /** La musica del PC di qualcun altro (Xaos Beam): si ascolta e basta. */
+    data class RemoteLibrary(val id: String, val name: String) : Destination
     data object Queue : Destination
     data class EditSong(val songId: Long) : Destination
     data class EditAlbum(val albumId: Long, val title: String) : Destination
@@ -635,6 +637,16 @@ private fun XaosApp(
         )
     }
 
+    // Un PC chiede se questo telefono è suo: si conferma o si rifiuta qui.
+    val beamAsking by com.example.xaosmusicplayer.beam.Beam.asking.collectAsStateWithLifecycle()
+    val beamPairings by com.example.xaosmusicplayer.beam.Beam.pairings.collectAsStateWithLifecycle()
+    beamAsking.firstOrNull()?.let { id ->
+        com.example.xaosmusicplayer.ui.screens.BeamOwnershipDialog(
+            pcName = beamPairings.firstOrNull { it.id == id }?.name.orEmpty(),
+            onAnswer = { yes -> com.example.xaosmusicplayer.beam.Beam.answer(id, yes) },
+        )
+    }
+
     addToPlaylistTarget?.let { song ->
         AddToPlaylistSheet(
             playlists = playlists,
@@ -657,6 +669,11 @@ private fun XaosApp(
                 devicesOpen = false
                 nowPlayingOpen = false
                 backStack += Destination.Beam
+            },
+            onBrowse = { id, name ->
+                devicesOpen = false
+                nowPlayingOpen = false
+                backStack += Destination.RemoteLibrary(id, name)
             },
         )
     }
@@ -919,6 +936,27 @@ private fun DestinationContent(
             onUpdateEngine = viewModel::updateEngine,
             onOpenBeam = { backStack += Destination.Beam },
         )
-        Destination.Beam -> com.example.xaosmusicplayer.ui.screens.BeamScreen(onBack = pop)
+        Destination.Beam -> com.example.xaosmusicplayer.ui.screens.BeamScreen(
+            onBack = pop,
+            onBrowse = { id, name -> backStack += Destination.RemoteLibrary(id, name) },
+        )
+
+        is Destination.RemoteLibrary -> {
+            val others by com.example.xaosmusicplayer.beam.Beam.others.collectAsStateWithLifecycle()
+            val songs = remember(others, destination.id) {
+                others[destination.id].orEmpty()
+                    .sortedWith(compareBy({ it.albumArtist.lowercase() }, { it.album.lowercase() }, { it.trackNumber }))
+            }
+            songList(
+                destination.name.uppercase(),
+                songs,
+                emptyMessage = t("Il PC non è raggiungibile in questo momento."),
+                hero = CollectionHero(
+                    artwork = songs.firstOrNull()?.artworkUri,
+                    kind = t("DI ALTRI"),
+                    subtitle = t("[%d] BRANI · puoi ascoltarli da qui, ma non finiscono tra i tuoi preferiti, nelle playlist o negli ascolti.", songs.size),
+                ),
+            )
+        }
     }
 }

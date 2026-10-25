@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -50,6 +51,8 @@ object BeamConnect {
         val repeat: String = "OFF",
         /** La versione della coda: il PC la rimanda solo quando cambia. */
         val queueRev: Long = 0,
+        /** Se il PC accetta i comandi di questo telefono: solo se lo considera suo. */
+        val canControl: Boolean = true,
     ) {
         val hasTrack: Boolean get() = title != null
 
@@ -111,14 +114,20 @@ object BeamConnect {
         if (attached) return
         attached = true
         scope.launch {
-            Beam.status.collect { status ->
-                if (status is Beam.Status.Connected) start() else stop()
-            }
+            kotlinx.coroutines.flow.combine(Beam.status, Beam.pairing) { status, pairing -> (status is Beam.Status.Connected) to pairing?.id }
+                .distinctUntilChanged()
+                .collect { (connected, _) ->
+                    // Il PC di Connect è cambiato: si ricomincia da capo con quello nuovo.
+                    stop()
+                    if (connected) start()
+                }
         }
         scope.launch {
             kotlinx.coroutines.flow.combine(localPlaying, _pc) { local, pc -> local to pc }.collect { (local, pc) ->
                 _remoteActive.value = when {
                     pc == null || !pc.hasTrack -> false
+                    // Un PC che non considera suo questo telefono non si comanda da qui.
+                    !pc.canControl -> false
                     local -> false
                     pc.playing -> true
                     else -> _remoteActive.value
@@ -158,6 +167,7 @@ object BeamConnect {
         index: Int? = null,
     ) {
         val pairing = Beam.pairing.value ?: return
+        if (_pc.value?.canControl == false) return
         expect(action, ms)
         scope.launch {
             runCatching {
@@ -272,6 +282,7 @@ object BeamConnect {
             }
             val pcJson = session.getJSONObject("pc")
             val pc = parsePc(pcJson, _pc.value)
+            Beam.followOwnership(pairing.id, pcJson.optString("mineState"), pcJson.optBoolean("askMine"))
             _pc.value = pc
             rev = pc.rev
             // La libreria del PC è cambiata: il catalogo si riscarica subito.
@@ -332,7 +343,7 @@ object BeamConnect {
     // ---------------------------------------------------------------- formato
 
     /** Senza la coda (non è cambiata) si tiene quella di [previous]. */
-    private fun parsePc(o: JSONObject, previous: PcNow?): PcNow {
+    internal fun parsePc(o: JSONObject, previous: PcNow?): PcNow {
         val track = o.optJSONObject("track")
         val queue = o.optJSONArray("queue") ?: JSONArray()
         val keepQueue = !o.optBoolean("queueIncluded", true) && previous != null
@@ -351,6 +362,7 @@ object BeamConnect {
             shuffle = o.optBoolean("shuffle"),
             repeat = o.optString("repeat", "OFF"),
             queueRev = if (keepQueue || o.optBoolean("queueIncluded", true)) o.optLong("queueRev") else 0,
+            canControl = o.optBoolean("canControl", true),
         )
     }
 

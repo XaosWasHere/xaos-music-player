@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.xaosmusicplayer.beam.BeamConnect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.xaosmusicplayer.data.Song
 import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.ui.components.AccentDot
@@ -49,8 +51,13 @@ fun DevicesSheet(
     onTakeFromPc: () -> Unit,
     onSendToPc: () -> Unit,
     onOpenBeam: () -> Unit,
+    /** Apre la musica del PC di qualcun altro: id e nome. */
+    onBrowse: (String, String) -> Unit = { _, _ -> },
 ) {
     val colors = Xaos.colors
+    val pairings by com.example.xaosmusicplayer.beam.Beam.pairings.collectAsState()
+    val connect by com.example.xaosmusicplayer.beam.Beam.pairing.collectAsState()
+    val nows by com.example.xaosmusicplayer.beam.Beam.nows.collectAsState()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -66,29 +73,47 @@ fun DevicesSheet(
             // comandi stanno già nel player, che segue il dispositivo attivo.
             if (pcName == null || pc == null) {
                 Text(
-                    if (pcName == null) t("Nessun PC abbinato: accendi Xaos Beam e abbina il PC per vederlo e comandarlo da qui.")
+                    if (pcName == null) t("Nessun PC tuo abbinato: accendi Xaos Beam e abbina il tuo PC per vederlo e comandarlo da qui.")
                     else t("%s non è raggiungibile in questo momento.", pcName),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.inkTertiary,
                 )
                 PillButton("XAOS BEAM", onClick = onOpenBeam, icon = XaosIcons.Computer)
             } else {
+                // Cosa ascolta si vede solo mentre suona.
+                val playing = pc.playing && pc.hasTrack
                 DeviceLine(
                     name = pcName.uppercase(),
-                    detail = if (pc.hasTrack) "${pc.title} · ${pc.artist}" else t("Niente in riproduzione"),
-                    live = pc.playing && pc.hasTrack,
-                    artwork = pc.pcId?.let(BeamConnect::artworkUrl)?.let(Uri::parse),
+                    detail = if (playing) "${pc.title} · ${pc.artist}" else t("Niente in riproduzione"),
+                    live = playing,
+                    artwork = pc.pcId?.takeIf { playing }?.let(BeamConnect::artworkUrl)?.let(Uri::parse),
                     icon = true,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Un PC che non considera suo questo telefono non si comanda da qui.
+                if (pc.canControl) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // "Ascolta qui" non serve se qui sta già suonando qualcosa;
                     // "Manda al PC" non serve se suona già solo il PC.
                     if (pc.hasTrack && pc.queue.isNotEmpty() && !phonePlaying) {
                         PillButton(t("ASCOLTA QUI"), onClick = { onTakeFromPc(); onDismiss() }, icon = XaosIcons.Play, filled = true)
                     }
                     if (phoneSong != null && (phonePlaying || !pc.playing)) {
-                        PillButton(t("MANDA AL PC"), onClick = { onSendToPc(); onDismiss() }, icon = XaosIcons.Computer)
+                        PillButton(t("ASCOLTA SUL PC"), onClick = { onSendToPc(); onDismiss() }, icon = XaosIcons.Computer)
                     }
+                }
+            }
+            // Gli altri PC abbinati: cosa ascoltano, e la musica di quelli di altri.
+            pairings.filter { it.id != connect?.id }.forEach { p ->
+                val now = nows[p.id]
+                val playing = now != null && now.playing && now.hasTrack
+                DeviceLine(
+                    name = p.name.uppercase() + if (p.mine) "" else " · " + t("DI ALTRI"),
+                    detail = if (playing) "${now!!.title} · ${now.artist}" else if (now == null) t("NON RAGGIUNGIBILE") else t("Niente in riproduzione"),
+                    live = playing,
+                    artwork = null,
+                    icon = true,
+                )
+                if (!p.mine) {
+                    PillButton(t("SFOGLIA LA LIBRERIA"), onClick = { onBrowse(p.id, p.name); onDismiss() }, icon = XaosIcons.Library)
                 }
             }
             Spacer(Modifier.height(16.dp))

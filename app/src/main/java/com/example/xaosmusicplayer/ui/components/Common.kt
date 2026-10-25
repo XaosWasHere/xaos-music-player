@@ -169,6 +169,8 @@ fun SongRow(
  */
 @Composable
 fun PcDownloadButton(song: Song, modifier: Modifier = Modifier) {
+    // La musica del PC di qualcun altro si ascolta, ma non si porta sul telefono.
+    if (com.example.xaosmusicplayer.beam.Beam.isOthers(song.id)) return
     val colors = Xaos.colors
     val downloads by com.example.xaosmusicplayer.beam.Beam.downloads.collectAsState()
     Box(modifier = modifier.size(40.dp), contentAlignment = Alignment.Center) {

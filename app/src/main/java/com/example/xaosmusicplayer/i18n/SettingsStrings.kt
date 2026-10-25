@@ -152,7 +152,54 @@ internal val SETTINGS_STRINGS: Map<String, Tr> = mapOf(
     "%s non è raggiungibile in questo momento." to Tr("%s can't be reached right now.", "現在%sに接続できません。"),
     "Niente in riproduzione" to Tr("Nothing playing", "再生していません"),
     "ASCOLTA QUI" to Tr("LISTEN HERE", "ここで再生"),
-    "MANDA AL PC" to Tr("PLAY ON PC", "PCで再生"),
+    "ASCOLTA SUL PC" to Tr("LISTEN ON PC", "PCで再生"),
+    "DI ALTRI" to Tr("SOMEONE ELSE'S", "他の人の"),
+    "MIO" to Tr("MINE", "自分の"),
+    "PC ABBINATI" to Tr("PAIRED PCS", "ペアリング済みのPC"),
+    "SFOGLIA" to Tr("BROWSE", "見る"),
+    "SFOGLIA LA LIBRERIA" to Tr("BROWSE LIBRARY", "ライブラリを見る"),
+    "NON RAGGIUNGIBILE" to Tr("UNREACHABLE", "接続できません"),
+    "IN ATTESA DI CONFERMA SUL PC" to Tr("WAITING FOR CONFIRMATION ON THE PC", "PCでの確認を待っています"),
+    "IL PC HA RIFIUTATO" to Tr("THE PC DECLINED", "PCが拒否しました"),
+    "DI CHI È?" to Tr("WHOSE IS IT?", "誰のPCですか？"),
+    "RIFIUTA" to Tr("DECLINE", "拒否"),
+    "Il PC non è raggiungibile in questo momento." to Tr("The PC can't be reached right now.", "現在PCに接続できません。"),
+    "Ascolta in streaming la musica dei tuoi PC, e di quelli di altri, sulla rete di casa e senza copiarla sul telefono." to Tr(
+        "Stream the music on your PCs, and on other people's, over your home network without copying it to your phone.",
+        "自分のPCや他の人のPCの音楽を、スマホにコピーせずに自宅のネットワーク経由でストリーミング再生できます。",
+    ),
+    "I brani dei tuoi PC compaiono nella libreria insieme a quelli del telefono, con lo stesso aspetto: si cercano, si mettono in coda e nelle playlist. Quelli che il telefono ha già suonano dalla copia locale." to Tr(
+        "Songs on your PCs appear in the library next to the phone's, looking just the same: you can search them, queue them and add them to playlists. Those already on the phone play from the local copy.",
+        "自分のPCの曲は、スマホの曲と同じ見た目でライブラリに表示されます。検索したり、キューやプレイリストに追加したりできます。スマホにすでにある曲はローカルのコピーから再生されます。",
+    ),
+    "MIO: puoi comandarlo e passargli la musica, e i suoi brani compaiono nella libreria. DI ALTRI: puoi ascoltarne la musica, ma nessuno comanda l'altro e i suoi brani restano a parte." to Tr(
+        "MINE: you can control it and hand music over to it, and its songs appear in the library. SOMEONE ELSE'S: you can listen to its music, but neither controls the other and its songs stay separate.",
+        "自分の：操作したり再生を引き継いだりでき、その曲がライブラリに表示されます。他の人の：音楽を聴けますが、互いに操作することはできず、曲は別のままです。",
+    ),
+    "È un tuo PC: dopo la conferma sul PC i suoi brani compariranno nella libreria e potrai comandarlo." to Tr(
+        "It's your PC: once the PC confirms, its songs will appear in the library and you'll be able to control it.",
+        "あなたのPCです。PCで確認されると、その曲がライブラリに表示され、操作できるようになります。",
+    ),
+    "È il PC di qualcun altro: potrai ascoltarne la musica, ma nessuno comanderà l'altro e i suoi brani resteranno a parte." to Tr(
+        "It's someone else's PC: you'll be able to listen to its music, but neither will control the other and its songs will stay separate.",
+        "他の人のPCです。音楽を聴くことはできますが、互いに操作することはできず、曲は別のままです。",
+    ),
+    "Questo PC chiede di riconoscere questo telefono come tuo. Se il PC è davvero tuo, conferma: potrete comandarvi a vicenda e la sua musica entrerà nella libreria del telefono." to Tr(
+        "This PC asks to recognize this phone as yours. If the PC really is yours, confirm: you'll be able to control each other and its music will join the phone's library.",
+        "このPCが、このスマホをあなたのものとして認めるよう求めています。PCが本当にあなたのものなら確認してください。互いに操作できるようになり、その音楽がスマホのライブラリに加わります。",
+    ),
+    "Se non lo riconosci, rifiuta: resterà un PC di altri, che può solo ascoltare la tua musica." to Tr(
+        "If you don't recognize it, decline: it will stay someone else's PC, which can only listen to your music.",
+        "心当たりがなければ拒否してください。他の人のPCのままとなり、あなたの音楽を聴くことしかできません。",
+    ),
+    "Nessun PC tuo abbinato: accendi Xaos Beam e abbina il tuo PC per vederlo e comandarlo da qui." to Tr(
+        "None of your PCs is paired: turn on Xaos Beam and pair your PC to see it and control it from here.",
+        "自分のPCがペアリングされていません。Xaos Beamをオンにして自分のPCをペアリングすると、ここで確認・操作できます。",
+    ),
+    "[%d] BRANI · puoi ascoltarli da qui, ma non finiscono tra i tuoi preferiti, nelle playlist o negli ascolti." to Tr(
+        "[%d] SONGS · you can listen to them here, but they don't end up in your favorites, playlists or listening history.",
+        "[%d]曲 · ここで聴けますが、お気に入り、プレイリスト、再生履歴には追加されません。",
+    ),
 
     // Sfondo della schermata di riproduzione
     "MATRICE REATTIVA" to Tr("REACTIVE MATRIX", "リアクティブマトリクス"),

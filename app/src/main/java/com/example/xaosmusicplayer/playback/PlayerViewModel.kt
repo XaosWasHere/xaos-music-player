@@ -116,7 +116,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
      * correzione e il brano torna esattamente dov'era.
      */
     fun rawSongById(id: Long): Song? =
-        (if (id < 0) Beam.songs.value else _rawSongs.value).firstOrNull { it.id == id }
+        if (id < 0) Beam.remoteSong(id) else _rawSongs.value.firstOrNull { it.id == id }
 
     private val _libraryState = MutableStateFlow(LibraryState.NEEDS_PERMISSION)
     val libraryState: StateFlow<LibraryState> = _libraryState.asStateFlow()
@@ -890,6 +890,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         // Un brano del PC resta quello in corso anche se intanto è uscito
         // dalla libreria (il PC che si scollega): sta ancora suonando.
         _currentSong.value = _songs.value.firstOrNull { it.id == mediaId }
+            // Un brano del PC di qualcun altro non sta in libreria, ma suona lo stesso.
+            ?: mediaId?.let { Beam.remoteSong(it) }
             ?: _currentSong.value?.takeIf { it.id == mediaId }
         if (mediaId != previousId) loadLyrics(mediaId)
         _durationMs.value = (controller?.duration ?: 0L).coerceAtLeast(0L)
@@ -945,6 +947,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         if (listenedMs < needed) return
 
         listenRecorded = true
+        // Il PC di qualcun altro si ascolta e basta: non entra negli ascolti.
+        if (Beam.isOthers(songId)) return
         viewModelScope.launch {
             preferences.recordPlay(songId, System.currentTimeMillis())
         }
@@ -1287,6 +1291,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- Preferiti e playlist ----------
 
     fun toggleFavorite(songId: Long) {
+        // I brani del PC di qualcun altro non vanno nei preferiti.
+        if (Beam.isOthers(songId)) return
         viewModelScope.launch { preferences.toggleFavorite(songId) }
     }
 
@@ -1298,7 +1304,10 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addToPlaylist(playlistId: String, songIds: List<Long>) {
-        viewModelScope.launch { preferences.addToPlaylist(playlistId, songIds) }
+        // I brani del PC di qualcun altro non vanno nelle playlist.
+        val own = songIds.filterNot(Beam::isOthers)
+        if (own.isEmpty()) return
+        viewModelScope.launch { preferences.addToPlaylist(playlistId, own) }
     }
 
     fun removeFromPlaylist(playlistId: String, songId: Long) {
