@@ -108,7 +108,14 @@ fun ArtworkImage(track: Track?, size: Dp, modifier: Modifier = Modifier, corner:
 // ------------------------------------------------------------------ Album
 
 @Composable
-fun AlbumsScreen(snapshot: LibrarySnapshot, scan: ScanState, onOpen: (Album) -> Unit) {
+fun AlbumsScreen(
+    snapshot: LibrarySnapshot,
+    scan: ScanState,
+    /** Titolo e didascalia diversi da quelli della libreria (la libreria di un altro PC). */
+    title: String? = null,
+    caption: String? = null,
+    onOpen: (Album) -> Unit,
+) {
     if (snapshot.albums.isEmpty()) {
         if (scan is ScanState.Scanning) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -132,8 +139,8 @@ fun AlbumsScreen(snapshot: LibrarySnapshot, scan: ScanState, onOpen: (Album) -> 
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             ScreenTitle(
-                tDotIn("ALBUM", "sezione"),
-                caption = t("[%d] ALBUM · [%d] ARTISTI", snapshot.albums.size, snapshot.artists.size),
+                title ?: tDotIn("ALBUM", "sezione"),
+                caption = caption ?: t("[%d] ALBUM · [%d] ARTISTI", snapshot.albums.size, snapshot.artists.size),
             )
         }
         items(snapshot.albums, key = { it.key }) { album -> AlbumCard(album) { onOpen(album) } }
@@ -214,8 +221,14 @@ fun AlbumDetailScreen(album: Album?, player: Player, onOpenArtist: (String) -> U
                     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PillButton(t("RIPRODUCI"), onClick = { player.play(album.tracks, 0, PlaySource(PlaySource.Kind.ALBUM, album.key, displayName(album.title))) }, icon = XaosIcons.Play, filled = true)
                         PillButton(t("CASUALE"), onClick = { player.play(album.tracks.shuffled(), 0, PlaySource(PlaySource.Kind.ALBUM, album.key, displayName(album.title))) }, icon = XaosIcons.Shuffle)
-                        PillButton(t("PLAYLIST"), onClick = { actions?.onAddToPlaylist(album.tracks) }, icon = XaosIcons.PlaylistAdd)
-                        PillButton(t("MODIFICA"), onClick = { onEdit(album) }, icon = XaosIcons.Edit)
+                        // Un album del PC di qualcun altro si ascolta e basta; uno
+                        // di un altro PC mio si modifica su quel PC.
+                        if (album.tracks.none { xaos.desktop.beam.RemoteMedia.isOthers(it.path) }) {
+                            PillButton(t("PLAYLIST"), onClick = { actions?.onAddToPlaylist(album.tracks) }, icon = XaosIcons.PlaylistAdd)
+                        }
+                        if (album.tracks.none { xaos.desktop.beam.RemoteMedia.isRemote(it.path) }) {
+                            PillButton(t("MODIFICA"), onClick = { onEdit(album) }, icon = XaosIcons.Edit)
+                        }
                     }
                 }
             }
@@ -423,19 +436,25 @@ fun trackMenuItems(
     favorite: Boolean,
     actions: TrackActions,
     extraMenu: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> = emptyList(),
-): List<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> = listOf(
-    Triple(
-        if (favorite) XaosIcons.Favorite else XaosIcons.FavoriteBorder,
-        if (favorite) t("TOGLI DAI PREFERITI") else t("AGGIUNGI AI PREFERITI"),
-    ) { actions.onToggleFavorite(track) },
-    Triple(XaosIcons.PlaylistAdd, t("AGGIUNGI A PLAYLIST")) { actions.onAddToPlaylist(listOf(track)) },
-) + extraMenu + listOf(
-    Triple(XaosIcons.Album, t("VAI ALL'ALBUM")) { actions.onGoToAlbum(track) },
-    Triple(XaosIcons.Person, t("VAI ALL'ARTISTA")) { actions.onGoToArtist(track) },
-    Triple(XaosIcons.Edit, t("MODIFICA INFO")) { actions.onEdit(track) },
-    Triple(XaosIcons.Mic, t("TESTO")) { actions.onLyrics(track) },
-    Triple(XaosIcons.Folder, t("MOSTRA NELLA CARTELLA")) { actions.onShowInFolder(track) },
-)
+): List<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> {
+    // Un brano del PC di qualcun altro si ascolta e basta; uno di un altro PC
+    // mio si mette nei preferiti, ma il file si modifica su quel PC.
+    if (xaos.desktop.beam.RemoteMedia.isOthers(track.path)) return extraMenu
+    val remote = xaos.desktop.beam.RemoteMedia.isRemote(track.path)
+    return listOf(
+        Triple(
+            if (favorite) XaosIcons.Favorite else XaosIcons.FavoriteBorder,
+            if (favorite) t("TOGLI DAI PREFERITI") else t("AGGIUNGI AI PREFERITI"),
+        ) { actions.onToggleFavorite(track) },
+        Triple(XaosIcons.PlaylistAdd, t("AGGIUNGI A PLAYLIST")) { actions.onAddToPlaylist(listOf(track)) },
+    ) + extraMenu + listOfNotNull(
+        Triple(XaosIcons.Album, t("VAI ALL'ALBUM")) { actions.onGoToAlbum(track) },
+        Triple(XaosIcons.Person, t("VAI ALL'ARTISTA")) { actions.onGoToArtist(track) },
+        if (remote) null else Triple(XaosIcons.Edit, t("MODIFICA INFO")) { actions.onEdit(track) },
+        Triple(XaosIcons.Mic, t("TESTO")) { actions.onLyrics(track) },
+        if (remote) null else Triple(XaosIcons.Folder, t("MOSTRA NELLA CARTELLA")) { actions.onShowInFolder(track) },
+    )
+}
 
 @Composable
 fun TrackMenu(

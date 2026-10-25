@@ -77,12 +77,14 @@ private fun runApp(openFiles: List<File>) = application {
     val playbackMemory = remember { xaos.desktop.player.PlaybackMemory(File(Settings.appDir, "playback.json"), player, scope) }
     val beam = remember {
         xaos.desktop.beam.BeamServer(
-            settings, library, player, scope,
+            settings, library, player, scope, userData,
             phonePathOf = { file -> phone.remotePathOf(settings.data.value.roots.map(::File), file) },
             // Lo stesso ffmpeg dei download converte i brani pesanti per lo streaming.
             ffmpeg = { ytdlp.tools.value.second },
         )
     }
+    // Xaos Beam fra PC: le librerie degli altri PC abbinati.
+    val beamClient = remember { xaos.desktop.beam.BeamClient(settings, library, player, userData, beam, scope) }
     val prefs by settings.data.collectAsState()
     // La stessa icona dell'app Android: barra del titolo e barra delle applicazioni.
     val appIcon = remember {
@@ -117,6 +119,7 @@ private fun runApp(openFiles: List<File>) = application {
     LaunchedEffect(prefs.beamEnabled) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (prefs.beamEnabled) beam.start() else beam.stop()
+            if (prefs.beamEnabled) beamClient.start() else beamClient.stop()
         }
     }
     LaunchedEffect(prefs.phoneFolder) { phone.remoteRoot = prefs.phoneFolder }
@@ -161,8 +164,14 @@ private fun runApp(openFiles: List<File>) = application {
     // Con l'impostazione scelta, "riduci a icona" diventa "riduci a miniplayer".
     LaunchedEffect(windowState.isMinimized) {
         if (windowState.isMinimized && settings.data.value.minimizeToMini && !fullscreen) {
-            windowState.isMinimized = false
+            // Prima la finestra si nasconde, poi torna "non ridotta" mentre è
+            // già invisibile: al contrario la si vedrebbe riaprirsi un attimo
+            // prima del miniplayer.
             mini = true
+            kotlinx.coroutines.withTimeoutOrNull(1_000) {
+                while (mainWindow[0]?.isVisible == true) kotlinx.coroutines.delay(16)
+            }
+            windowState.isMinimized = false
         }
     }
     // Chi prova ad aprire una seconda copia ritrova questa, in primo piano.
@@ -218,11 +227,13 @@ private fun runApp(openFiles: List<File>) = application {
         XaosTheme(dark = prefs.dark, custom = prefs.customTheme) {
           androidx.compose.runtime.CompositionLocalProvider(
             xaos.desktop.ui.LocalBeam provides beam,
+            xaos.desktop.ui.LocalBeamClient provides beamClient,
             xaos.desktop.online.LocalLibraryLyrics provides libraryLyrics,
             xaos.desktop.ui.LocalActivePhone provides activePhone,
           ) {
             // Tutta la finestra accetta un file .xtheme trascinato.
             xaos.desktop.ui.ThemeDropZone(settings) {
+              androidx.compose.foundation.layout.Box {
                 XaosDesktopApp(
                     settings = settings,
                     library = library,
@@ -292,6 +303,9 @@ private fun runApp(openFiles: List<File>) = application {
                         }
                     },
                 )
+                // Un dispositivo che chiede di essere riconosciuto come mio: si conferma qui.
+                xaos.desktop.ui.BeamOwnershipPrompt(beam)
+              }
             }
           }
         }

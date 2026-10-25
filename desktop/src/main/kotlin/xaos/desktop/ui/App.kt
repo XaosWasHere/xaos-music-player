@@ -86,6 +86,9 @@ sealed interface Detail {
     data class EditAlbum(val key: String) : Detail
     data class Lyrics(val path: String) : Detail
     data class PlaylistDetail(val id: String) : Detail
+    /** La libreria del PC di qualcun altro (Xaos Beam), da sfogliare a parte. */
+    data class DeviceLibrary(val id: String) : Detail
+    data class DeviceAlbum(val id: String, val key: String) : Detail
 }
 
 @Composable
@@ -356,6 +359,8 @@ fun XaosDesktopApp(
                                 onOpenAlbum = { details += Detail.AlbumDetail(it.key); query = "" },
                                 onOpenArtist = { details += Detail.ArtistDetail(it.name); query = "" },
                             )
+                            detail is Detail.DeviceLibrary -> DeviceLibraryScreen(detail.id) { details += Detail.DeviceAlbum(detail.id, it.key) }
+                            detail is Detail.DeviceAlbum -> DeviceAlbumScreen(detail.id, detail.key, player)
                             detail is Detail.AlbumDetail -> AlbumDetailScreen(
                                 album = snapshot.albums.firstOrNull { it.key == detail.key },
                                 player = player,
@@ -409,7 +414,11 @@ fun XaosDesktopApp(
                 )
             }
         }
-        CompositionLocalProvider(LocalTrackActions provides trackActions, LocalFavorites provides favorites) {
+        CompositionLocalProvider(
+            LocalTrackActions provides trackActions,
+            LocalFavorites provides favorites,
+            LocalOpenDeviceLibrary provides { id -> onFullscreenChange(false); select(Section.ALBUMS); details += Detail.DeviceLibrary(id) },
+        ) {
             PlayerBar(
                 player = player,
                 onVolumeChange = { v -> settings.update { it.copy(volume = v) } },

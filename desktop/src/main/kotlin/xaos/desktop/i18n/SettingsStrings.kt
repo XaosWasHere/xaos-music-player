@@ -143,37 +143,109 @@ internal val SETTINGS_STRINGS: Map<String, Tr> = mapOf(
 
     // Xaos Beam
     "NON PARTITO: %s" to Tr("FAILED TO START: %s", "起動できません：%s"),
-    "Ascolta la libreria del PC dal telefono, in streaming sulla rete di casa, senza copiarla." to Tr(
-        "Listen to your PC library from your phone, streamed over your home network, without copying it.",
-        "PCのライブラリを、コピーせずに自宅のネットワーク経由でスマホからストリーミング再生できます。",
+    "Ascolta in streaming la musica di questo PC dal telefono o da un altro computer, e quella degli altri computer da qui: tutto sulla rete di casa, senza copiare nulla." to Tr(
+        "Stream this PC's music to your phone or another computer, and other computers' music here: all over your home network, without copying anything.",
+        "このPCの音楽をスマホや別のパソコンでストリーミング再生し、ほかのパソコンの音楽もここで聴けます。すべて自宅のネットワーク経由で、何もコピーしません。",
     ),
-    "PIN PER ABBINARE UN TELEFONO" to Tr("PIN TO PAIR A PHONE", "スマホをペアリングするためのPIN"),
-    "Sul telefono: Impostazioni → Xaos Beam → Dispositivi, tocca questo PC e scrivi il PIN. Dopo l'abbinamento il PIN cambia." to Tr(
-        "On your phone: Settings → Xaos Beam → Devices, tap this PC and enter the PIN. The PIN changes after pairing.",
-        "スマホで「設定」→「Xaos Beam」→「デバイス」を開き、このPCをタップしてPINを入力してください。ペアリング後、PINは変わります。",
+    "PIN PER ABBINARE UN DISPOSITIVO" to Tr("PIN TO PAIR A DEVICE", "デバイスをペアリングするためのPIN"),
+    "Sul telefono: Impostazioni → Xaos Beam → Dispositivi, tocca questo PC e inserisci il PIN. Da un altro PC: Impostazioni → Xaos Beam → PC nella rete. Dopo ogni abbinamento il PIN cambia." to Tr(
+        "On your phone: Settings → Xaos Beam → Devices, tap this PC and enter the PIN. From another PC: Settings → Xaos Beam → PCs on the network. The PIN changes after every pairing.",
+        "スマホの場合：「設定」→「Xaos Beam」→「デバイス」でこのPCをタップし、PINを入力してください。別のPCの場合：「設定」→「Xaos Beam」→「ネットワーク上のPC」から。ペアリングするたびにPINは変わります。",
     ),
     "NUOVO PIN" to Tr("NEW PIN", "新しいPIN"),
     "INDIRIZZO" to Tr("ADDRESS", "アドレス"),
-    "TELEFONI ABBINATI" to Tr("PAIRED PHONES", "ペアリング済みのスマホ"),
     "COLLEGATO ORA" to Tr("CONNECTED NOW", "接続中"),
     "ABBINATO" to Tr("PAIRED", "ペアリング済み"),
     "TOGLI" to Tr("REMOVE", "解除"),
-    "Il PC e il telefono devono stare sulla stessa rete Wi-Fi. La prima volta Windows chiede se Xaos può usare la rete: consenti le reti private." to Tr(
-        "Your PC and phone must be on the same Wi-Fi network. The first time, Windows asks whether Xaos can use the network: allow private networks.",
-        "PCとスマホは同じWi-Fiネットワークに接続してください。初回はXaosのネットワーク使用についてWindowsが確認するので、プライベートネットワークを許可してください。",
+    "I dispositivi devono essere collegati alla stessa rete di casa, con Xaos Beam attivo. La prima volta Windows chiede se Xaos può usare la rete: consenti l'accesso alle reti private." to Tr(
+        "Devices must be on the same home network, with Xaos Beam turned on. The first time, Windows asks whether Xaos can use the network: allow access to private networks.",
+        "デバイスは同じ自宅のネットワークに接続し、Xaos Beamをオンにしておく必要があります。初回はXaosのネットワーク使用についてWindowsが確認するので、プライベートネットワークへのアクセスを許可してください。",
     ),
     "impossibile aprire la porta" to Tr("couldn't open the port", "ポートを開けません"),
     "DAL TELEFONO" to Tr("FROM PHONE", "スマホから"),
+    "DA UN ALTRO PC" to Tr("FROM ANOTHER PC", "別のPCから"),
+
+    // Dispositivi abbinati: miei o di altri
+    "DISPOSITIVI ABBINATI" to Tr("PAIRED DEVICES", "ペアリング済みのデバイス"),
+    "MIO: può comandare questo PC e passargli la musica. Se è un computer, i suoi brani compaiono nella tua libreria e preferiti e playlist restano allineati. DI ALTRI: potete ascoltare l'uno la musica dell'altro, ma nessuno comanda l'altro e preferiti e playlist restano separati." to Tr(
+        "MINE: it can control this PC and hand music over to it. If it's a computer, its songs appear in your library and favorites and playlists stay in sync. SOMEONE ELSE'S: you can listen to each other's music, but neither controls the other and favorites and playlists stay separate.",
+        "自分の：このPCを操作したり、再生を引き継いだりできます。パソコンの場合は、その曲があなたのライブラリに表示され、お気に入りとプレイリストも同期されます。他の人の：お互いの音楽を聴けますが、相手を操作することはできず、お気に入りとプレイリストも別々のままです。",
+    ),
+    "MIO" to Tr("MINE", "自分の"),
+    "DI ALTRI" to Tr("SOMEONE ELSE'S", "他の人の"),
+    "COLLEGATO · [%d] BRANI" to Tr("CONNECTED · [%d] SONGS", "接続中 · [%d]曲"),
+    "RIMOSSO DALL'ALTRO PC: VA ABBINATO DI NUOVO" to Tr("REMOVED BY THE OTHER PC: PAIR IT AGAIN", "相手のPCで解除されました。もう一度ペアリングしてください"),
+    "NON RAGGIUNGIBILE" to Tr("UNREACHABLE", "接続できません"),
+    "PC NELLA RETE" to Tr("PCS ON THE NETWORK", "ネットワーク上のPC"),
+    "Non ci sono altri PC con Xaos Beam attivo su questa rete. Se un PC non compare, inserisci qui sotto il suo indirizzo: lo trovi nelle sue impostazioni di Xaos Beam." to Tr(
+        "There are no other PCs with Xaos Beam turned on in this network. If a PC doesn't show up, enter its address below: you'll find it in its Xaos Beam settings.",
+        "このネットワークには、Xaos Beamがオンになっているほかのパソコンはありません。表示されないPCがある場合は、下にそのアドレスを入力してください。アドレスはそのPCのXaos Beamの設定に表示されています。",
+    ),
+    "ABBINA" to Tr("PAIR", "ペアリング"),
+    "INDIRIZZO DI UN ALTRO PC" to Tr("ANOTHER PC'S ADDRESS", "別のPCのアドレス"),
+    "CERCA" to Tr("SEARCH", "検索"),
+    "TROVA" to Tr("FIND", "探す"),
+    "non risponde" to Tr("not responding", "応答がありません"),
+    "ABBINA %s" to Tr("PAIR %s", "%sとペアリング"),
+    "PIN" to Tr("PIN", "PIN"),
+    "il PIN mostrato da quel PC in Impostazioni → Xaos Beam" to Tr(
+        "the PIN shown by that PC in Settings → Xaos Beam",
+        "そのPCの「設定」→「Xaos Beam」に表示されているPIN",
+    ),
+    "DI CHI È?" to Tr("WHOSE IS IT?", "誰のPCですか？"),
+    "È un tuo computer: dopo la conferma sull'altro PC vedrai i suoi brani nella tua libreria, preferiti e playlist resteranno allineati e potrete comandarvi a vicenda." to Tr(
+        "It's your computer: once the other PC confirms, you'll see its songs in your library, favorites and playlists will stay in sync, and each can control the other.",
+        "あなたのパソコンです。相手のPCで確認されると、その曲があなたのライブラリに表示され、お気に入りとプレイリストは同期され、互いに操作できるようになります。",
+    ),
+    "È il computer di qualcun altro: potrete ascoltare l'uno la musica dell'altro, ma nessuno potrà comandare l'altro e preferiti e playlist resteranno separati." to Tr(
+        "It's someone else's computer: you'll be able to listen to each other's music, but neither will control the other and favorites and playlists will stay separate.",
+        "他の人のパソコンです。お互いの音楽を聴けますが、相手を操作することはできず、お気に入りとプレイリストも別々のままです。",
+    ),
+    "CHIEDE DI ESSERE RICONOSCIUTO COME TUO" to Tr("ASKS TO BE RECOGNIZED AS YOURS", "あなたのデバイスとして認めるよう求めています"),
+    "IN ATTESA DI CONFERMA SULL'ALTRO PC" to Tr("WAITING FOR CONFIRMATION ON THE OTHER PC", "相手のPCでの確認を待っています"),
+    "IN ATTESA DI CONFERMA SUL TELEFONO" to Tr("WAITING FOR CONFIRMATION ON THE PHONE", "スマホでの確認を待っています"),
+    "L'ALTRO PC HA RIFIUTATO" to Tr("THE OTHER PC DECLINED", "相手のPCが拒否しました"),
+    "Questo computer chiede di essere riconosciuto come tuo. Se è davvero tuo, conferma: potrete comandarvi a vicenda, la sua musica entrerà nella tua libreria e preferiti e playlist resteranno allineati." to Tr(
+        "This computer asks to be recognized as yours. If it really is yours, confirm: you'll be able to control each other, its music will join your library and favorites and playlists will stay in sync.",
+        "このパソコンが、あなたのデバイスとして認めるよう求めています。本当にあなたのものなら確認してください。互いに操作できるようになり、その音楽があなたのライブラリに加わり、お気に入りとプレイリストも同期されます。",
+    ),
+    "Questo telefono chiede di essere riconosciuto come tuo. Se è davvero tuo, conferma: potrà comandare questo PC e passargli la musica." to Tr(
+        "This phone asks to be recognized as yours. If it really is yours, confirm: it will be able to control this PC and hand music over to it.",
+        "このスマホが、あなたのデバイスとして認めるよう求めています。本当にあなたのものなら確認してください。このPCを操作したり、再生を引き継いだりできるようになります。",
+    ),
+    "Se non lo riconosci, rifiuta: resterà un dispositivo di altri, che può solo ascoltare la tua musica." to Tr(
+        "If you don't recognize it, decline: it will stay someone else's device, which can only listen to your music.",
+        "心当たりがなければ拒否してください。他の人のデバイスのままとなり、あなたの音楽を聴くことしかできません。",
+    ),
+    "CONFERMA" to Tr("CONFIRM", "確認"),
+    "RIFIUTA" to Tr("DECLINE", "拒否"),
+    "abbinamento non riuscito" to Tr("pairing failed", "ペアリングできませんでした"),
+    "PIN sbagliato" to Tr("wrong PIN", "PINが違います"),
+    "il PC ha risposto %d" to Tr("the PC replied %d", "PCの応答：%d"),
+    "attiva prima Xaos Beam su questo PC" to Tr("turn on Xaos Beam on this PC first", "先にこのPCでXaos Beamをオンにしてください"),
+    "indirizzo vuoto" to Tr("empty address", "アドレスが空です"),
+    "a quell'indirizzo non c'è Xaos" to Tr("Xaos isn't running at that address", "そのアドレスにXaosはありません"),
+    "questo brano si trova su un altro PC: va modificato lì" to Tr(
+        "this song is on another PC: edit it there",
+        "この曲は別のPCにあります。そちらで編集してください",
+    ),
 
     // Dispositivi (barra del player)
     "Dispositivi" to Tr("Devices", "デバイス"),
     "DISPOSITIVI" to Tr("DEVICES", "デバイス"),
-    "Nessun telefono collegato. Sul telefono apri Xaos con Beam acceso e abbinato a questo PC." to Tr(
-        "No phone connected. On your phone, open Xaos with Beam turned on and paired with this PC.",
-        "接続中のスマホはありません。スマホでBeamをオンにしてこのPCとペアリングし、Xaosを開いてください。",
+    "Nessun dispositivo collegato. Apri Xaos, con Xaos Beam attivo, sul telefono o su un altro PC abbinato." to Tr(
+        "No device connected. Open Xaos, with Xaos Beam turned on, on your phone or on another paired PC.",
+        "接続中のデバイスはありません。スマホまたはペアリング済みの別のPCで、Xaos BeamをオンにしてXaosを開いてください。",
     ),
     "ASCOLTA QUI" to Tr("LISTEN HERE", "ここで再生"),
-    "MANDA AL TELEFONO" to Tr("PLAY ON PHONE", "スマホで再生"),
+    "ASCOLTA SUL TELEFONO" to Tr("LISTEN ON PHONE", "スマホで再生"),
+    "ASCOLTA SU %s" to Tr("LISTEN ON %s", "%sで再生"),
+    "SFOGLIA LA LIBRERIA" to Tr("BROWSE LIBRARY", "ライブラリを見る"),
+    "[%d] BRANI · [%d] ALBUM · puoi ascoltarli da qui, ma non finiscono tra i tuoi preferiti, nelle playlist o nelle statistiche." to Tr(
+        "[%d] SONGS · [%d] ALBUMS · you can listen to them here, but they don't end up in your favorites, playlists or stats.",
+        "[%d]曲 · [%d]アルバム · ここで聴けますが、あなたのお気に入り、プレイリスト、統計には追加されません。",
+    ),
+    "SU UN ALTRO PC · %s" to Tr("ON ANOTHER PC · %s", "別のPCで再生中 · %s"),
 
     // Tema personalizzato
     "TEMA PERSONALIZZATO" to Tr("CUSTOM THEME", "カスタムテーマ"),

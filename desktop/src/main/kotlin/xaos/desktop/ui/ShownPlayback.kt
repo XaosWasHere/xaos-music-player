@@ -15,6 +15,9 @@ import xaos.desktop.player.Player
 /** Xaos Beam, per le schermate che devono sapere chi sta suonando. */
 val LocalBeam = compositionLocalOf<BeamServer?> { null }
 
+/** Xaos Beam fra PC: gli altri PC abbinati e le loro librerie. */
+val LocalBeamClient = compositionLocalOf<xaos.desktop.beam.BeamClient?> { null }
+
 /** Il telefono che sta suonando al posto del PC (Connect), se c'è. */
 val LocalActivePhone = compositionLocalOf<ConnectedPhone?> { null }
 
@@ -67,7 +70,8 @@ fun rememberShownPlayback(player: Player): ShownPlayback {
     val phoneDuration = track?.durationMs ?: 0L
     return ShownPlayback(
         phone = phone,
-        track = track?.pcId?.let { beam?.trackFor(it) },
+        // Un altro PC dice il brano in modo che valga anche qui; un telefono con l'id del catalogo.
+        track = track?.ref?.let { ref -> beam?.refs?.tracksOf(listOf(ref))?.firstOrNull() } ?: track?.pcId?.let { beam?.trackFor(it) },
         playing = phone.now.playing,
         positionMs = phone.positionNow(now).let { if (phoneDuration > 0) it.coerceAtMost(phoneDuration) else it },
         durationMs = phoneDuration,

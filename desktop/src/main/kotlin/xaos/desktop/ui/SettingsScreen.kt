@@ -81,8 +81,17 @@ fun SettingsScreen(
     var embedding by remember { mutableStateOf<String?>(null) }
     val lrcCount = remember(snapshot) { snapshot.tracks.count { it.hasLyricsFile() } }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 40.dp)) {
-        item { ScreenTitle(tDot("IMPOSTAZIONI"), caption = t("OGNI MODIFICA VALE SUBITO")) }
+    // Le card occupano tutta la larghezza: una colonna sola nella finestra
+    // normale, due (o più) quando c'è spazio, anche col pannello dei testi aperto.
+    androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid(
+        columns = androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells.Adaptive(CARD_MIN_WIDTH),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 40.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item(span = androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan.FullLine) {
+            ScreenTitle(tDot("IMPOSTAZIONI"), caption = t("OGNI MODIFICA VALE SUBITO"))
+        }
 
         item {
             SettingsCard(t("LIBRERIA")) {
@@ -385,11 +394,13 @@ private fun DuplicatesCard(groups: List<xaos.desktop.library.DuplicateGroup>, on
     }
 }
 
+/** Sotto questa larghezza le card stanno una per riga. */
+private val CARD_MIN_WIDTH = 620.dp
+
 @Composable
 private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier
-            .widthIn(max = 920.dp)
             .fillMaxWidth()
             .padding(bottom = 16.dp)
             .nothingCard()
@@ -686,7 +697,7 @@ private fun BeamCard(prefs: SettingsData, settings: Settings, beam: xaos.desktop
                     color = colors.ink,
                 )
                 Text(
-                    t("Ascolta la libreria del PC dal telefono, in streaming sulla rete di casa, senza copiarla."),
+                    t("Ascolta in streaming la musica di questo PC dal telefono o da un altro computer, e quella degli altri computer da qui: tutto sulla rete di casa, senza copiare nulla."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.inkSecondary,
                 )
@@ -713,10 +724,10 @@ private fun BeamCard(prefs: SettingsData, settings: Settings, beam: xaos.desktop
             Hairline()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(t("PIN PER ABBINARE UN TELEFONO"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
+                    Text(t("PIN PER ABBINARE UN DISPOSITIVO"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
                     xaos.desktop.theme.DotText(pin, color = colors.ink, pitch = 4.dp)
                     Text(
-                        t("Sul telefono: Impostazioni → Xaos Beam → Dispositivi, tocca questo PC e scrivi il PIN. Dopo l'abbinamento il PIN cambia."),
+                        t("Sul telefono: Impostazioni → Xaos Beam → Dispositivi, tocca questo PC e inserisci il PIN. Da un altro PC: Impostazioni → Xaos Beam → PC nella rete. Dopo ogni abbinamento il PIN cambia."),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.inkTertiary,
                     )
@@ -725,36 +736,10 @@ private fun BeamCard(prefs: SettingsData, settings: Settings, beam: xaos.desktop
             }
             InfoLine(t("INDIRIZZO"), running.addresses.ifEmpty { listOf("—") }.joinToString("  ·  ") { "$it:${running.port}" })
         }
-        if (prefs.beamDevices.isNotEmpty()) {
-            Hairline()
-            Text(t("TELEFONI ABBINATI"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-            Column(Modifier.fillMaxWidth()) {
-                prefs.beamDevices.forEach { device ->
-                    val listening = active[device.name]?.let { now - it < 45_000 } == true
-                    Row(
-                        Modifier.fillMaxWidth().hoverRow().padding(horizontal = 10.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.width(20.dp)) {
-                            AccentDot(size = 8.dp, color = if (listening) colors.accent else colors.track)
-                        }
-                        Icon(XaosIcons.Phone, null, tint = colors.ink, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(device.name.uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                if (listening) t("COLLEGATO ORA") else t("ABBINATO"),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.inkTertiary,
-                            )
-                        }
-                        PillButton(t("TOGLI"), onClick = { beam.forget(device) })
-                    }
-                }
-            }
-        }
+        BeamDevicesSection(prefs, beam, active, now)
+        if (running != null) BeamPcFinder(beam)
         Text(
-            t("Il PC e il telefono devono stare sulla stessa rete Wi-Fi. La prima volta Windows chiede se Xaos può usare la rete: consenti le reti private."),
+            t("I dispositivi devono essere collegati alla stessa rete di casa, con Xaos Beam attivo. La prima volta Windows chiede se Xaos può usare la rete: consenti l'accesso alle reti private."),
             style = MaterialTheme.typography.labelSmall,
             color = colors.inkTertiary,
         )

@@ -32,6 +32,8 @@ object Waveforms {
     private val mutex = Mutex()
 
     suspend fun load(track: Track, player: Player): FloatArray? = withContext(Dispatchers.IO) {
+        // Un brano di un altro PC andrebbe scaricato tutto: niente forma d'onda.
+        if (xaos.desktop.beam.RemoteMedia.isRemote(track.path)) return@withContext null
         val key = keyOf(track)
         synchronized(memory) { memory[key] }?.let { return@withContext it }
         mutex.withLock {

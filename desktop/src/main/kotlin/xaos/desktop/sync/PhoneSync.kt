@@ -216,7 +216,9 @@ class PhoneSync(
      * caso sul telefono finisce nella cartella del suo album, senza la
      * sottocartella "MP3" che sul PC serve solo a tenere separate le copie.
      */
-    fun plan(roots: List<File>, tracks: List<Track>, preferMp3: Boolean) {
+    fun plan(roots: List<File>, all: List<Track>, preferMp3: Boolean) {
+        // Al telefono vanno solo i file di questo PC: quelli degli altri PC li ascolta con Beam.
+        val tracks = all.filterNot { xaos.desktop.beam.RemoteMedia.isRemote(it.path) }
         val phone = _state.value as? PhoneState.Connected ?: return
         if (_status.value is SyncStatus.Running) return
         scope.launch(Dispatchers.IO) {
@@ -258,7 +260,8 @@ class PhoneSync(
      * Invia [selected], i brani mancanti che l'utente ha lasciato spuntati;
      * [tracks] è la libreria intera, per ricalcolare il piano alla fine.
      */
-    fun sync(roots: List<File>, tracks: List<Track>, preferMp3: Boolean, selected: List<SyncItem>) {
+    fun sync(roots: List<File>, all: List<Track>, preferMp3: Boolean, selected: List<SyncItem>) {
+        val tracks = all.filterNot { xaos.desktop.beam.RemoteMedia.isRemote(it.path) }
         val phone = _state.value as? PhoneState.Connected ?: return
         if (selected.isEmpty() || syncJob?.isActive == true) return
         val totalBytes = selected.sumOf { it.size }
@@ -394,7 +397,9 @@ class PhoneSync(
      * Android conosce come musica, confrontati con la libreria per titolo,
      * artista e durata, come nell'altra direzione.
      */
-    fun planImport(tracks: List<Track>) {
+    fun planImport(all: List<Track>) {
+        // Un brano che sta solo su un altro PC non è "già sul PC": dal telefono si importa.
+        val tracks = all.filterNot { xaos.desktop.beam.RemoteMedia.isRemote(it.path) }
         val phone = _state.value as? PhoneState.Connected ?: return
         if (_importStatus.value is ImportStatus.Running) return
         scope.launch(Dispatchers.IO) {

@@ -87,12 +87,35 @@ data class ThemePreset(
     fun normalized(): ThemePreset = copy(theme = theme.normalized())
 }
 
-/** Un telefono abbinato a Xaos Beam: la chiave è quella che manda a ogni richiesta. */
+/** Un telefono (o un PC) abbinato a Xaos Beam: la chiave è quella che manda a ogni richiesta. */
 @Serializable
 data class BeamDevice(
     val name: String,
     val token: String,
     val pairedAt: Long,
+    /**
+     * Un dispositivo mio: comanda questo PC e ci sposta l'ascolto. Uno di
+     * qualcun altro ascolta la libreria e basta. I telefoni abbinati prima
+     * della 1.7 restano miei.
+     */
+    val mine: Boolean = true,
+    /** L'id Beam del PC, se è un PC: lo stesso che sta in [BeamRemote.id]. */
+    val pcId: String? = null,
+)
+
+/** Un altro PC con Xaos di cui si ascolta la libreria, con la chiave che ha dato a questo. */
+@Serializable
+data class BeamRemote(
+    val id: String,
+    val name: String,
+    val host: String,
+    val port: Int,
+    val token: String,
+    /** Mio: la sua libreria entra nella mia e preferiti e playlist restano allineati. */
+    val mine: Boolean,
+    val pairedAt: Long,
+    /** Si è chiesto a lui di confermare che è mio: lo diventa quando accetta. */
+    val requestedMine: Boolean = false,
 )
 
 /** Come si ordinano i brani nella schermata Brani. */
@@ -143,6 +166,8 @@ data class SettingsData(
     val beamEnabled: Boolean = false,
     /** I telefoni abbinati a Beam, ciascuno con la sua chiave. */
     val beamDevices: List<BeamDevice> = emptyList(),
+    /** Gli altri PC abbinati, di cui questo ascolta la libreria. */
+    val beamRemotes: List<BeamRemote> = emptyList(),
     /** L'identità di questo PC per Beam: il telefono lo ritrova anche se cambia indirizzo. */
     val beamServerId: String? = null,
     /** La qualità dello streaming di Beam: più bassa, meno rete. */

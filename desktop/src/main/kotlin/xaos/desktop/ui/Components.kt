@@ -583,6 +583,8 @@ fun FavoriteButton(
 ) {
     val c = Xaos.colors
     val actions = LocalTrackActions.current ?: return
+    // I brani del PC di qualcun altro non vanno nei preferiti.
+    if (xaos.desktop.beam.RemoteMedia.isOthers(track.path)) return
     val on = track.path in LocalFavorites.current
     Box(
         modifier.size(size).clip(CircleShape).pressable { actions.onToggleFavorite(track) },

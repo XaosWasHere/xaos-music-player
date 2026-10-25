@@ -3,7 +3,7 @@ import java.net.URI
 import java.util.zip.ZipFile
 
 /** La versione dell'app desktop: da qui la prendono l'installer e la schermata Informazioni. */
-val appVersion = "1.6.1"
+val appVersion = "1.7.0"
 
 plugins {
     kotlin("jvm") version "2.4.20"
@@ -60,8 +60,8 @@ val prepareAndroidApk by tasks.registering(Copy::class) {
 /*
  * VLC e adb viaggiano con l'app, così chi la installa non deve procurarseli.
  *
- * Di VLC si prende solo quello che serve all'audio da file locali: il motore,
- * l'accesso ai file, i demuxer, i decoder audio, i filtri (equalizzatore
+ * Di VLC si prende solo quello che serve all'audio: il motore,
+ * l'accesso ai file e allo streaming HTTP (Beam fra PC), i demuxer, i decoder audio, i filtri (equalizzatore
  * compreso) e le uscite audio. Tutta la parte video resta fuori: sono oltre
  * cento megabyte che un player musicale non usa. La cache dei plugin si genera
  * qui, sul sottoinsieme incluso: senza, VLC riesamina ogni plugin a ogni avvio.
@@ -79,6 +79,8 @@ val prepareVlc by tasks.registering(Copy::class) {
     from("$vlcDir/plugins") {
         vlcAudioPluginDirs.forEach { include("$it/**") }
         include("access/libfilesystem_plugin.dll")
+        // Xaos Beam fra PC: i brani di un altro PC arrivano in streaming via HTTP.
+        include("access/libhttp_plugin.dll", "access/libhttps_plugin.dll")
         // Per disegnare le onde del brano: VLC lo converte in un WAV leggero,
         // molto più in fretta del tempo reale.
         include(

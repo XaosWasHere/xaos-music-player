@@ -24,6 +24,8 @@ data class NowTrack(
     val durationMs: Long = 0,
     /** L'id del brano nel catalogo del PC, se il PC ce l'ha: serve per la copertina e per spostare l'ascolto. */
     val pcId: Long? = null,
+    /** Il brano come `beam://<pc>/<id>`, valido su ogni PC abbinato (lo mandano i PC, non i telefoni). */
+    val ref: String? = null,
 )
 
 /** Cosa sta facendo il PC: il telefono lo mostra e lo può prendere in mano. */
@@ -47,6 +49,20 @@ data class PcNow(
      */
     val queueRev: Long = 0,
     val queueIncluded: Boolean = true,
+    /** La coda come `beam://<pc>/<id>`, insieme a [queue]: comprende anche i brani di altri PC. */
+    val refs: List<String>? = null,
+    /** Se chi chiede può comandare questo PC: solo i dispositivi miei. */
+    val canControl: Boolean = true,
+    /** L'impronta di preferiti e playlist, per i PC miei: quando cambia si sincronizzano. */
+    val data: String = "",
+    /**
+     * Come questo PC considera chi chiede: "mine", "other", "pending" (ha
+     * chiesto di essere suo e si aspetta la conferma qui), "refused" (la
+     * richiesta è stata rifiutata). Vuoto nei PC più vecchi.
+     */
+    val mineState: String = "",
+    /** Questo PC chiede a chi lo interroga di confermare che sono dello stesso proprietario. */
+    val askMine: Boolean = false,
 )
 
 /** Cosa sta facendo il telefono: lo manda lui, quando cambia e ogni tanto. */
@@ -60,6 +76,8 @@ data class PhoneNow(
     val index: Int = -1,
     /** La coda è quella dell'invio prima: non la si rimanda. */
     val queueUnchanged: Boolean = false,
+    /** La coda come `beam://<pc>/<id>` (la mandano i PC): comprende i brani che questo PC non ha nel catalogo. */
+    val refs: List<String>? = null,
 )
 
 /**
@@ -80,14 +98,26 @@ data class BeamCommand(
      * stesso alla richiesta dopo, invece di sparire.
      */
     val seq: Long = 0,
+    /** Per "queue" fra PC: i brani come `beam://<pc>/<id>`, al posto di [ids]. */
+    val refs: List<String>? = null,
 )
 
 /** La risposta all'attesa del telefono: lo stato del PC e i comandi per lui. */
 @Serializable
 data class BeamSession(val pc: PcNow, val commands: List<BeamCommand> = emptyList())
 
-/** Un telefono collegato, con quello che sta suonando. */
-data class ConnectedPhone(val name: String, val now: PhoneNow, val seenAt: Long, val receivedAt: Long) {
+/**
+ * Un dispositivo collegato (un telefono o un altro PC), con quello che sta
+ * suonando. Solo uno [mine] si comanda e prende l'ascolto.
+ */
+data class ConnectedPhone(
+    val name: String,
+    val now: PhoneNow,
+    val seenAt: Long,
+    val receivedAt: Long,
+    val mine: Boolean = true,
+    val pc: Boolean = false,
+) {
     /** La posizione adesso, contando il tempo passato dall'ultimo aggiornamento. */
     fun positionNow(at: Long = System.currentTimeMillis()): Long =
         if (now.playing) now.positionMs + (at - receivedAt) else now.positionMs
@@ -111,6 +141,16 @@ class BeamConnect(
     /** Il catalogo come lo vede il telefono: id ↔ brano. */
     private val tracksById: () -> Map<Long, Track>,
     private val catalogTag: () -> String,
+    /** I brani indicati come `beam://<pc>/<id>`, quelli che questo PC conosce. */
+    private val tracksOfRefs: (List<String>) -> List<Track> = { emptyList() },
+    /** Un brano come `beam://<pc>/<id>`. */
+    private val refOf: (Track) -> String? = { null },
+    /** Il dispositivo abbinato con quel nome: se è mio e se è un PC. */
+    private val deviceInfo: (String) -> Pair<Boolean, Boolean> = { true to false },
+    /** L'impronta di preferiti e playlist, che si dà solo ai PC miei. */
+    private val dataStamp: () -> String = { "" },
+    /** Per un dispositivo: lo stato di "mio" ([PcNow.mineState]) e se gli si chiede di confermarlo. */
+    private val ownershipOf: (String) -> Pair<String, Boolean> = { "" to false },
 ) {
     private val lock = Object()
     @Volatile private var rev = 1L
@@ -153,12 +193,15 @@ class BeamConnect(
         player.redirectPlay = { tracks, index ->
             val phone = _activePhone.value
             if (phone == null) false else {
-                sendToPhone(phone.name, BeamCommand("queue", ms = 0, ids = tracks.map { BeamServer.idOf(it.path) }, index = index))
+                sendToPhone(phone.name, queueCommand(tracks, index, 0))
                 true
             }
         }
         scope.launch {
-            combine(player.isPlaying, player.current, _phones) { playing, current, phones ->
+            // Solo i dispositivi miei: quello di qualcun altro che suona non
+            // prende il posto di questo PC nella barra del player.
+            combine(player.isPlaying, player.current, _phones) { playing, current, all ->
+                val phones = all.filterValues { it.mine }
                 val playingPhone = phones.values.firstOrNull { it.now.playing && it.now.track != null }?.name
                 val name = when {
                     playing -> null
@@ -192,6 +235,14 @@ class BeamConnect(
     /** Qualcosa che il telefono deve sapere è cambiato (la libreria, per esempio). */
     fun notifyChanged() = bump()
 
+    /** Un dispositivo è passato da mio a di altri (o il contrario): vale subito. */
+    fun refreshDevices() {
+        _phones.value = _phones.value.mapValues { (name, phone) ->
+            val (mine, pc) = deviceInfo(name)
+            phone.copy(mine = mine, pc = pc)
+        }
+    }
+
     private fun bump() {
         synchronized(lock) {
             rev++
@@ -203,7 +254,9 @@ class BeamConnect(
      * Lo stato del PC adesso. Con [knownQueueRev] uguale alla versione della
      * coda, la coda non si manda: il telefono ce l'ha già.
      */
-    fun pcNow(knownQueueRev: Long? = null): PcNow {
+    fun pcNow(knownQueueRev: Long? = null, device: String? = null): PcNow {
+        val mine = device?.let { deviceInfo(it).first } ?: true
+        val (mineState, askMine) = device?.let(ownershipOf) ?: ("" to false)
         val current = player.current.value
         val queue = player.queue.value
         val includeQueue = knownQueueRev != queueRev
@@ -213,8 +266,13 @@ class BeamConnect(
             playing = player.isPlaying.value,
             positionMs = player.positionMs.value,
             queue = if (includeQueue) queue.map { BeamServer.idOf(it.path) } else emptyList(),
+            refs = if (includeQueue) queue.mapNotNull(refOf).takeIf { it.size == queue.size } else null,
             queueRev = queueRev,
             queueIncluded = includeQueue,
+            canControl = mine,
+            data = if (mine) dataStamp() else "",
+            mineState = mineState,
+            askMine = askMine,
             index = current?.let { c -> queue.indexOfFirst { it.path == c.path } } ?: -1,
             shuffle = player.shuffle.value,
             repeat = player.repeat.value.name,
@@ -247,7 +305,7 @@ class BeamConnect(
             // Restano in coda finché il telefono non conferma di averli
             // (un'app più vecchia, senza conferme, li riceve una volta sola).
             val commands = if (ack < 0) pending.remove(device).orEmpty() else pending[device].orEmpty().toList()
-            return BeamSession(pcNow(knownQueueRev), commands)
+            return BeamSession(pcNow(knownQueueRev, device), commands)
         }
     }
 
@@ -259,8 +317,11 @@ class BeamConnect(
         val at = System.currentTimeMillis()
         val previous = _phones.value[device]
         val needQueue = sent.queueUnchanged && previous == null
-        val now = if (sent.queueUnchanged) sent.copy(queue = previous?.now?.queue ?: emptyList(), queueUnchanged = false) else sent
-        _phones.value = _phones.value + (device to ConnectedPhone(device, now, at, at))
+        val now = if (sent.queueUnchanged) {
+            sent.copy(queue = previous?.now?.queue ?: emptyList(), refs = previous?.now?.refs, queueUnchanged = false)
+        } else sent
+        val (mine, pc) = deviceInfo(device)
+        _phones.value = _phones.value + (device to ConnectedPhone(device, now, at, at, mine, pc))
         // Il telefono a cui si passava la musica è partito: ora il PC si ferma.
         val until = handingToPhone[device]
         if (until != null && (now.playing || at > until)) {
@@ -276,6 +337,8 @@ class BeamConnect(
 
     /** Un comando per il telefono: lo riceve alla sua prossima attesa, cioè subito. */
     fun sendToPhone(device: String, command: BeamCommand) {
+        // Un dispositivo di qualcun altro non si comanda da qui.
+        if (!deviceInfo(device).first) return
         synchronized(lock) {
             pending.getOrPut(device) { mutableListOf() } += command.copy(seq = nextSeq++)
             lock.notifyAll()
@@ -318,7 +381,11 @@ class BeamConnect(
             "volume" -> command.value?.let(player::setVolume)
             "shuffle" -> player.toggleShuffle()
             "repeat" -> player.cycleRepeat()
-            "queue" -> playQueue(command.ids.orEmpty(), command.index ?: 0, command.ms ?: 0)
+            "queue" -> {
+                val refs = command.refs
+                if (refs != null) playRefs(refs, command.index ?: 0, command.ms ?: 0, t("DA UN ALTRO PC"))
+                else playQueue(command.ids.orEmpty(), command.index ?: 0, command.ms ?: 0)
+            }
         }
     }
 
@@ -333,30 +400,54 @@ class BeamConnect(
         player.playHere(tracks, start, PlaySource(PlaySource.Kind.SONGS, "beam", t("DAL TELEFONO")), positionMs.coerceAtLeast(0))
     }
 
+    /** Come [playQueue], con i brani indicati come `beam://<pc>/<id>` da un altro PC. */
+    private fun playRefs(refs: List<String>, index: Int, positionMs: Long, label: String) {
+        val wanted = refs.getOrNull(index)?.let { tracksOfRefs(listOf(it)).firstOrNull() }
+        val tracks = tracksOfRefs(refs)
+        if (tracks.isEmpty()) return
+        val start = wanted?.let { w -> tracks.indexOfFirst { it.path == w.path } }?.takeIf { it >= 0 } ?: 0
+        player.playHere(tracks, start, PlaySource(PlaySource.Kind.SONGS, "beam", label), positionMs.coerceAtLeast(0))
+    }
+
+    /** "Suona questa coda da qui": con gli id del catalogo per i telefoni, e i riferimenti per i PC. */
+    private fun queueCommand(tracks: List<Track>, index: Int, positionMs: Long): BeamCommand {
+        val refs = tracks.mapNotNull(refOf).takeIf { it.size == tracks.size }
+        return BeamCommand("queue", ms = positionMs, ids = tracks.map { BeamServer.idOf(it.path) }, index = index, refs = refs)
+    }
+
     /**
      * Sposta l'ascolto del PC sul telefono: lui riprende da qui. Il PC si
      * ferma quando il telefono è partito davvero (se il brano gli arriva in
      * streaming deve prima riempire un po' di buffer).
      */
     fun transferToPhone(device: String) {
-        val now = pcNow()
-        if (now.track == null || now.queue.isEmpty()) return
+        val current = player.current.value ?: return
+        val queue = player.queue.value
+        if (queue.isEmpty() || !deviceInfo(device).first) return
         // Il punto in cui il telefono partirà davvero: quello attuale più un
         // attimo, così nel passaggio non si ripete nulla.
         handingToPhone[device] = System.currentTimeMillis() + HANDOVER_TIMEOUT_MS
-        sendToPhone(device, BeamCommand("queue", ms = player.positionMs.value, ids = now.queue, index = now.index.coerceAtLeast(0)))
+        val index = queue.indexOfFirst { it.path == current.path }.coerceAtLeast(0)
+        sendToPhone(device, queueCommand(queue, index, player.positionMs.value))
     }
 
     /** Prende sul PC quello che suona il telefono: il telefono si ferma. */
     fun takeFromPhone(device: String) {
         val phone = _phones.value[device] ?: return
-        val ids = phone.now.queue
-        val index = phone.now.index
-        // I brani che il PC non ha restano fuori; l'indice va ricalcolato.
-        val known = ids.withIndex().filter { it.value != null }
-        val start = known.indexOfFirst { it.index == index }.takeIf { it >= 0 } ?: 0
-        if (known.isEmpty()) return
-        playQueue(known.map { it.value!! }, start, phone.positionNow())
+        if (!phone.mine) return
+        val refs = phone.now.refs
+        if (refs != null && refs.isNotEmpty()) {
+            // Un altro PC: i suoi brani si trovano anche fuori dal catalogo di questo.
+            playRefs(refs, phone.now.index, phone.positionNow(), t("DA UN ALTRO PC"))
+        } else {
+            val ids = phone.now.queue
+            val index = phone.now.index
+            // I brani che il PC non ha restano fuori; l'indice va ricalcolato.
+            val known = ids.withIndex().filter { it.value != null }
+            val start = known.indexOfFirst { it.index == index }.takeIf { it >= 0 } ?: 0
+            if (known.isEmpty()) return
+            playQueue(known.map { it.value!! }, start, phone.positionNow())
+        }
         // Il telefono si ferma quando qui la musica è partita davvero.
         Thread({
             val until = System.currentTimeMillis() + HANDOVER_TIMEOUT_MS
@@ -370,7 +461,8 @@ class BeamConnect(
         artist = track.artist,
         album = track.album,
         durationMs = track.durationMs,
-        pcId = BeamServer.idOf(track.path),
+        pcId = if (track.isRemote) null else BeamServer.idOf(track.path),
+        ref = refOf(track),
     )
 
     companion object {

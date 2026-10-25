@@ -518,7 +518,8 @@ class Player {
      * speciali codificati. Passare il percorso nudo fallisce su accenti e
      * simboli nei nomi dei file.
      */
-    private fun mrlOf(track: Track): String = mrlOf(track.path)
+    /** Un brano di un altro PC arriva in streaming da lui (Xaos Beam). */
+    private fun mrlOf(track: Track): String = xaos.desktop.beam.RemoteMedia.streamUrl(track.path) ?: mrlOf(track.path)
 
     private fun mrlOf(path: String): String =
         URI("file", "", "/" + path.replace('\\', '/'), null).toASCIIString()

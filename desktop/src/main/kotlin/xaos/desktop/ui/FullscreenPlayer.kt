@@ -130,7 +130,7 @@ fun FullscreenPlayer(
                     ) {
                     Text(t("IN RIPRODUZIONE DA"), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
                     Text(
-                        (shown.phone?.let { t("SUL TELEFONO · %s", it.name) } ?: source?.displayLabel ?: track?.album?.let { xaos.desktop.library.displayName(it) })?.uppercase() ?: "—",
+                        (shown.phone?.let { if (it.pc) t("SU UN ALTRO PC · %s", it.name) else t("SUL TELEFONO · %s", it.name) } ?: source?.displayLabel ?: track?.album?.let { xaos.desktop.library.displayName(it) })?.uppercase() ?: "—",
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.ink,
                         maxLines = 1,

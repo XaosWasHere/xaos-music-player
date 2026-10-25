@@ -58,7 +58,9 @@ class LibraryLyrics(
     /** La libreria è cambiata mentre si cercava: si ripassa alla fine. */
     @Volatile private var pending: List<Track>? = null
 
-    fun request(tracks: List<Track>) {
+    fun request(all: List<Track>) {
+        // I brani degli altri PC hanno il testo che dà il loro PC.
+        val tracks = all.filterNot { xaos.desktop.beam.RemoteMedia.isRemote(it.path) }
         if (job?.isActive == true) {
             pending = tracks
             return

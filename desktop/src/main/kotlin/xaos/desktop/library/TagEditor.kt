@@ -33,6 +33,7 @@ object TagEditor {
 
     suspend fun write(track: Track, edit: TagEdit): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
+            check(!xaos.desktop.beam.RemoteMedia.isRemote(track.path)) { xaos.desktop.i18n.t("questo brano si trova su un altro PC: va modificato lì") }
             filesOf(track).forEach { writeFile(it, edit) }
             ArtworkLoader.invalidate(track)
         }
@@ -43,6 +44,7 @@ object TagEditor {
      * copia MP3, altrimenti il file .lrc accanto al brano.
      */
     suspend fun readLyrics(track: Track): String? = withContext(Dispatchers.IO) {
+        if (xaos.desktop.beam.RemoteMedia.isRemote(track.path)) return@withContext xaos.desktop.beam.RemoteMedia.lyrics(track.path)
         filesOf(track).firstNotNullOfOrNull { file ->
             runCatching { AudioFileIO.read(file).tag?.getFirst(FieldKey.LYRICS) }.getOrNull()?.takeIf { it.isNotBlank() }
         } ?: sidecarLrc(track)?.takeIf { it.isFile }?.readText(Charsets.UTF_8)?.takeIf { it.isNotBlank() }
@@ -54,6 +56,7 @@ object TagEditor {
      */
     suspend fun writeLyrics(track: Track, text: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
+            check(!xaos.desktop.beam.RemoteMedia.isRemote(track.path)) { xaos.desktop.i18n.t("questo brano si trova su un altro PC: va modificato lì") }
             val clean = text.replace("\r\n", "\n").trim()
             filesOf(track).forEach { file ->
                 val audio = AudioFileIO.read(file)

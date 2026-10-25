@@ -275,10 +275,10 @@ private fun androidx.compose.foundation.layout.RowScope.RemoteNowPlaying(phone: 
         Text(track.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(xaos.desktop.library.displayName(track.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(XaosIcons.Phone, null, tint = colors.accentInk, modifier = Modifier.size(12.dp))
+            Icon(if (phone.pc) XaosIcons.Computer else XaosIcons.Phone, null, tint = colors.accentInk, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(5.dp))
             Text(
-                t("SUL TELEFONO · %s", phone.name.uppercase()),
+                if (phone.pc) t("SU UN ALTRO PC · %s", phone.name.uppercase()) else t("SUL TELEFONO · %s", phone.name.uppercase()),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.accentInk,
                 maxLines = 1,

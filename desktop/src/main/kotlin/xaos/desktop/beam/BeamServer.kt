@@ -5,11 +5,14 @@ import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import xaos.desktop.BeamDevice
+import xaos.desktop.BeamRemote
 import xaos.desktop.Settings
 import xaos.desktop.library.ArtworkLoader
 import xaos.desktop.library.Library
@@ -87,11 +90,28 @@ data class BeamInfo(
     val version: String,
 )
 
+/**
+ * Un PC che si abbina: oltre al PIN dà la sua porta e una chiave per sé, così
+ * con un PIN solo i due PC si abbinano a vicenda.
+ */
 @Serializable
-private data class PairRequest(val pin: String, val device: String)
+data class PairPc(val id: String, val port: Int, val token: String)
 
 @Serializable
-private data class PairResponse(val token: String, val id: String, val name: String)
+data class PairRequest(
+    val pin: String,
+    val device: String,
+    /** Se chi si abbina considera questo dispositivo suo (i telefoni più vecchi non lo dicono: suo). */
+    val mine: Boolean = true,
+    val pc: PairPc? = null,
+)
+
+@Serializable
+data class PairResponse(val token: String, val id: String, val name: String)
+
+/** "Sono tuo" (o "non più"): vedi [BeamServer.incoming]. */
+@Serializable
+data class Claim(val mine: Boolean)
 
 /**
  * Xaos Beam, il lato del PC: la libreria esposta sulla rete di casa perché il
@@ -112,6 +132,7 @@ class BeamServer(
     private val library: Library,
     player: xaos.desktop.player.Player,
     scope: kotlinx.coroutines.CoroutineScope,
+    userData: xaos.desktop.library.UserData,
     /** Dove la sincronizzazione via cavo metterebbe un file sul telefono. */
     private val phonePathOf: (File) -> String? = { null },
     /** ffmpeg, per convertire i brani pesanti alla qualità scelta per lo streaming. */
@@ -119,12 +140,45 @@ class BeamServer(
 ) {
     private val transcoder = BeamTranscoder(ffmpeg, File(xaos.desktop.Settings.appDir, "beam-cache"))
 
+    /** I brani come viaggiano fra PC (`beam://<pc>/<id>`). */
+    val refs = BeamRefs({ serverId }, library) { if (libraryReady()) catalogFor(library.snapshot.value).byId else emptyMap() }
+
+    /** Se il PC con quell'id rifiuta i comandi di questo (lo dice lui, vedi [PcNow.canControl]). */
+    @Volatile var remoteRefuses: (String) -> Boolean = { false }
+
+    /** Preferiti e playlist allineati con i PC miei. */
+    val userSync = BeamUserSync(userData, library, refs, File(xaos.desktop.Settings.appDir, "beam-sync"))
+
     /** Connect: cosa suona l'altro dispositivo, comandarlo, spostare l'ascolto. */
-    val connect = BeamConnect(player, scope, { catalogFor(library.snapshot.value).byId }, { catalogTag() })
+    val connect = BeamConnect(
+        player, scope,
+        tracksById = { catalogFor(library.snapshot.value).byId },
+        catalogTag = { catalogTag() },
+        tracksOfRefs = { refs.tracksOf(it) },
+        refOf = { refs.refOf(it) },
+        deviceInfo = { name ->
+            val device = settings.data.value.beamDevices.firstOrNull { it.name == name }
+            // Un PC che per sé considera questo "di altri" non accetta comandi da qui,
+            // anche se da qui è segnato come mio.
+            val mine = device?.mine == true && device.pcId?.let(remoteRefuses) != true
+            mine to (device?.pcId != null)
+        },
+        dataStamp = { userSync.stamp() },
+        ownershipOf = { ownership(it) },
+    )
 
     init {
         // La libreria cambiata (riletta, un brano aggiunto) arriva subito al telefono.
         scope.launch { library.snapshot.collect { connect.notifyChanged() } }
+        // Preferiti e playlist cambiati: i PC miei lo sanno subito.
+        scope.launch { userData.state.collect { connect.notifyChanged() } }
+        // Mio o di altri: i permessi cambiano subito, non al prossimo contatto.
+        scope.launch {
+            settings.data.map { it.beamDevices }.distinctUntilChanged().collect {
+                connect.refreshDevices()
+                connect.notifyChanged()
+            }
+        }
     }
 
     private val _state = MutableStateFlow<BeamState>(BeamState.Off)
@@ -166,12 +220,13 @@ class BeamServer(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>?) = size > ART_CACHE_ENTRIES
     }
 
-    private val serverId: String
+    /** L'identità di questo PC per Beam: il telefono (e gli altri PC) lo ritrovano anche se cambia indirizzo. */
+    val serverId: String
         get() = settings.data.value.beamServerId ?: synchronized(this) {
             settings.data.value.beamServerId ?: randomToken(12).also { id -> settings.update { it.copy(beamServerId = id) } }
         }
 
-    private val serverName: String =
+    val serverName: String =
         System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }
             ?: runCatching { java.net.InetAddress.getLocalHost().hostName }.getOrNull()
             ?: "PC"
@@ -210,6 +265,9 @@ class BeamServer(
         _state.value = BeamState.Off
     }
 
+    /** Le impostazioni, per chi mostra i dispositivi abbinati. */
+    val settingsData: StateFlow<xaos.desktop.SettingsData> get() = settings.data
+
     /** I telefoni collegati con Connect: i loro nomi sono quelli dell'abbinamento. */
     val phones get() = connect.phones
 
@@ -220,8 +278,113 @@ class BeamServer(
     }
 
     fun forget(device: BeamDevice) {
-        settings.update { s -> s.copy(beamDevices = s.beamDevices.filterNot { it.token == device.token }) }
+        settings.update { s ->
+            s.copy(
+                beamDevices = s.beamDevices.filterNot { it.token == device.token },
+                // Un PC tolto da qui smette anche di essere ascoltato da qui.
+                beamRemotes = if (device.pcId == null) s.beamRemotes else s.beamRemotes.filterNot { it.id == device.pcId },
+            )
+        }
+        device.pcId?.let(userSync::forget)
         _active.value = _active.value - device.name
+        _incoming.value = _incoming.value - device.name
+        _asking.value = _asking.value - device.name
+    }
+
+    // ---------------------------------------------------------------- mio o di altri
+
+    /*
+     * "Mio" è un accordo fra due dispositivi: chi lo chiede lo chiede, e l'altro
+     * conferma. Così nessuno può dichiarare suo un dispositivo altrui (e
+     * comandarlo) per scherzo. Tornare "di altri" invece vale subito, per tutti
+     * e due: toglie permessi, non ne dà.
+     */
+
+    private val _incoming = MutableStateFlow<Set<String>>(emptySet())
+    /** I dispositivi che chiedono di essere riconosciuti come miei: si conferma qui. */
+    val incoming: StateFlow<Set<String>> = _incoming.asStateFlow()
+
+    private val _asking = MutableStateFlow<Set<String>>(emptySet())
+    /** I telefoni a cui si è chiesto di confermare che sono miei, in attesa di risposta. */
+    val asking: StateFlow<Set<String>> = _asking.asStateFlow()
+
+    /** Chi ha appena rifiutato o si è visto rifiutare, per dirglielo. */
+    private val refused = ConcurrentHashMap.newKeySet<String>()
+
+    private fun ownership(name: String): Pair<String, Boolean> {
+        val device = settings.data.value.beamDevices.firstOrNull { it.name == name } ?: return "" to false
+        val state = when {
+            device.mine -> "mine"
+            name in _incoming.value -> "pending"
+            name in refused -> "refused"
+            else -> "other"
+        }
+        return state to (name in _asking.value)
+    }
+
+    /** Chiede al telefono di confermare che è mio: lo diventa quando risponde di sì. */
+    fun askMine(device: BeamDevice) {
+        refused.remove(device.name)
+        _asking.value = _asking.value + device.name
+        connect.notifyChanged()
+    }
+
+    /** La richiesta di [name] confermata qui: ora è mio, e lui lo vede. */
+    fun acceptIncoming(name: String) {
+        _incoming.value = _incoming.value - name
+        settings.data.value.beamDevices.firstOrNull { it.name == name }?.let { setMine(it, true) }
+        connect.notifyChanged()
+    }
+
+    fun refuseIncoming(name: String) {
+        _incoming.value = _incoming.value - name
+        refused += name
+        connect.notifyChanged()
+    }
+
+    /** Un dispositivo dice "sono tuo" (o "non più"). */
+    private fun claim(device: BeamDevice, mine: Boolean) {
+        val name = device.name
+        if (mine) {
+            when {
+                device.mine -> Unit
+                // Gliel'avevamo chiesto noi: è la sua conferma.
+                name in _asking.value -> {
+                    _asking.value = _asking.value - name
+                    setMine(device, true)
+                }
+                else -> {
+                    refused.remove(name)
+                    _incoming.value = _incoming.value + name
+                }
+            }
+        } else {
+            if (name in _asking.value) refused += name
+            _asking.value = _asking.value - name
+            _incoming.value = _incoming.value - name
+            if (device.mine) setMine(device, false)
+        }
+        connect.notifyChanged()
+    }
+
+    /** Un PC ascoltato da qui ma che non ha abbinato questo (un Xaos più vecchio): solo la sua libreria. */
+    fun forgetRemote(id: String) {
+        settings.update { s -> s.copy(beamRemotes = s.beamRemotes.filterNot { it.id == id }) }
+        userSync.forget(id)
+    }
+
+    fun setRemoteMine(id: String, mine: Boolean) {
+        settings.update { s -> s.copy(beamRemotes = s.beamRemotes.map { if (it.id == id) it.copy(mine = mine) else it }) }
+    }
+
+    /** Mio o di qualcun altro: vale per i permessi qui e, se è un PC, per come si ascolta la sua libreria. */
+    fun setMine(device: BeamDevice, mine: Boolean) {
+        settings.update { s ->
+            s.copy(
+                beamDevices = s.beamDevices.map { if (it.token == device.token) it.copy(mine = mine) else it },
+                beamRemotes = s.beamRemotes.map { if (device.pcId != null && it.id == device.pcId) it.copy(mine = mine, requestedMine = false) else it },
+            )
+        }
     }
 
     // ---------------------------------------------------------------- scoperta
@@ -290,9 +453,33 @@ class BeamServer(
                             prefetchFor(device.name)
                         }
                         path == "control" && ex.requestMethod == "POST" -> {
+                            // Un dispositivo di qualcun altro ascolta, ma non comanda.
+                            if (!device.mine) return send(ex, 403, "dispositivo non autorizzato")
                             val command = json.decodeFromString<BeamCommand>(ex.requestBody.readNBytes(256 * 1024).toString(Charsets.UTF_8))
                             connect.execute(command)
-                            sendJson(ex, json.encodeToString(connect.pcNow(query(ex)["q"]?.toLongOrNull())))
+                            sendJson(ex, json.encodeToString(connect.pcNow(query(ex)["q"]?.toLongOrNull(), device.name)))
+                        }
+                        path == "claim" && ex.requestMethod == "POST" -> {
+                            val body = ex.requestBody.readNBytes(4096).toString(Charsets.UTF_8)
+                            val mine = runCatching { json.decodeFromString<Claim>(body).mine }.getOrElse { return send(ex, 400, "richiesta non valida") }
+                            claim(device, mine)
+                            sendJson(ex, "{}")
+                        }
+                        path == "userdata" && device.mine && device.pcId != null -> {
+                            if (ex.requestMethod == "POST") {
+                                val incoming = json.decodeFromString<SharedApply>(ex.requestBody.readNBytes(32 * 1024 * 1024).toString(Charsets.UTF_8))
+                                if (userSync.apply(incoming)) sendJson(ex, "{}") else send(ex, 409, "cambiato nel frattempo")
+                            } else {
+                                sendJson(ex, json.encodeToString(userSync.export()))
+                            }
+                        }
+                        parts.size == 2 && parts[0] == "cover" && device.mine -> {
+                            val file = parts[1].takeIf { it.matches(Regex("[0-9a-f]{6,40}")) }?.let { xaos.desktop.library.PlaylistCovers.fileOf(it) }
+                                ?: return send(ex, 404, "nessuna copertina")
+                            val bytes = file.readBytes()
+                            ex.responseHeaders.add("Content-Type", "image/jpeg")
+                            ex.sendResponseHeaders(200, bytes.size.toLong())
+                            ex.responseBody.use { it.write(bytes) }
                         }
                         parts.size == 2 && parts[0] == "track" -> withTrack(ex, parts[1]) { sendAudio(ex, it, device.name) }
                         parts.size == 2 && parts[0] == "art" -> withTrack(ex, parts[1]) { sendArt(ex, it) }
@@ -337,11 +524,66 @@ class BeamServer(
             return send(ex, 403, "PIN sbagliato")
         }
         val name = request.device.trim().take(60).ifEmpty { "Telefono" }
-        val device = BeamDevice(name = name, token = randomToken(32), pairedAt = System.currentTimeMillis())
-        // Lo stesso telefono riabbinato prende il posto di quello vecchio.
-        settings.update { s -> s.copy(beamDevices = s.beamDevices.filterNot { it.name == name } + device) }
+        val pc = request.pc?.takeIf { it.id.isNotBlank() && it.id != serverId && it.token.length >= 16 }
+        val now = System.currentTimeMillis()
+        // Nuovo dispositivo: di altri, finché qui non si conferma che è mio.
+        val device = BeamDevice(name = name, token = randomToken(32), pairedAt = now, mine = false, pcId = pc?.id)
+        // Un PC che si abbina diventa anche un PC di cui ascoltare la libreria:
+        // all'indirizzo da cui scrive, sulla porta che dice, con la chiave che dà.
+        val remote = pc?.let {
+            BeamRemote(it.id, name, ex.remoteAddress.address.hostAddress, it.port, it.token, false, now)
+        }
+        // Lo stesso dispositivo riabbinato prende il posto di quello vecchio.
+        settings.update { s ->
+            s.copy(
+                beamDevices = s.beamDevices.filterNot { it.name == name || (pc != null && it.pcId == pc.id) } + device,
+                beamRemotes = if (remote == null) s.beamRemotes else s.beamRemotes.filterNot { it.id == remote.id } + remote,
+            )
+        }
+        refused.remove(name)
+        _asking.value = _asking.value - name
+        _incoming.value = if (request.mine) _incoming.value + name else _incoming.value - name
         newPin()
         sendJson(ex, json.encodeToString(PairResponse(device.token, serverId, serverName)))
+    }
+
+    /**
+     * Abbina questo PC a quello all'indirizzo [host]:[port] con il PIN che
+     * mostra: i due PC si abbinano a vicenda, e [mine] vale per entrambi
+     * (ognuno lo può cambiare poi per conto suo).
+     */
+    fun pairWith(host: String, port: Int, pin: String, mine: Boolean): Result<BeamRemote> = runCatching {
+        val myPort = (_state.value as? BeamState.Running)?.port ?: error(t("attiva prima Xaos Beam su questo PC"))
+        val tokenForThem = randomToken(32)
+        val body = json.encodeToString(PairRequest(pin.trim(), serverName, mine, PairPc(serverId, myPort, tokenForThem)))
+        val conn = java.net.URI("http://$host:$port/beam/pair").toURL().openConnection() as java.net.HttpURLConnection
+        val reply = try {
+            conn.connectTimeout = 3_000
+            conn.readTimeout = 10_000
+            conn.requestMethod = "POST"
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            when (conn.responseCode) {
+                200 -> Unit
+                403 -> error(t("PIN sbagliato"))
+                else -> error(t("il PC ha risposto %d", conn.responseCode))
+            }
+            json.decodeFromString<PairResponse>(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) })
+        } finally {
+            conn.disconnect()
+        }
+        val now = System.currentTimeMillis()
+        // Di altri finché lui non conferma che è mio: la richiesta gli è arrivata con l'abbinamento.
+        val remote = BeamRemote(reply.id, reply.name, host, port, reply.token, mine = false, pairedAt = now, requestedMine = mine)
+        val device = BeamDevice(reply.name, tokenForThem, now, mine = false, pcId = reply.id)
+        settings.update { s ->
+            s.copy(
+                beamDevices = s.beamDevices.filterNot { it.pcId == reply.id || it.name == reply.name } + device,
+                beamRemotes = s.beamRemotes.filterNot { it.id == reply.id } + remote,
+            )
+        }
+        remote
     }
 
     private fun sendCatalog(ex: HttpExchange) {
@@ -388,7 +630,8 @@ class BeamServer(
     private fun catalogFor(snapshot: LibrarySnapshot): CatalogCache {
         catalog?.takeIf { it.snapshot === snapshot }?.let { return it }
         val byId = HashMap<Long, Track>(snapshot.tracks.size * 2)
-        val tracks = snapshot.tracks.map { t ->
+        // Solo i brani che stanno qui: quelli degli altri PC li dà ciascuno il suo.
+        val tracks = snapshot.tracks.filterNot { it.isRemote }.map { t ->
             val id = idOf(t.path)
             byId[id] = t
             BeamTrack(

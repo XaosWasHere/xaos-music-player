@@ -103,6 +103,47 @@ data class LibrarySnapshot(
     }
 
     companion object {
+        /** Album e artisti di [tracks], già uniti e senza doppioni. */
+        fun snapshotOf(tracks: List<Track>, roots: List<File> = emptyList(), duplicates: List<DuplicateGroup> = emptyList()): LibrarySnapshot {
+            val albums = tracks
+                .groupBy { albumKey(it) }
+                .map { (key, list) ->
+                    val sorted = list.sortedWith(compareBy({ it.discNumber }, { it.trackNumber }, { it.title.lowercase() }))
+                    Album(
+                        key = key,
+                        title = sorted.first().album,
+                        // L'artista dell'album è quello più frequente fra le tracce:
+                        // le colonne sonore hanno un artista diverso per brano.
+                        artist = sorted.groupingBy { it.albumArtist }.eachCount().maxBy { it.value }.key,
+                        year = sorted.maxOf { it.year },
+                        tracks = sorted,
+                    )
+                }
+                .sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
+
+            val artists = albums
+                .groupBy { it.artist }
+                .map { (name, list) -> Artist(name, list.sortedByDescending { it.year }) }
+                .sortedBy { it.name.lowercase() }
+
+            val ordered = albums.flatMap { it.tracks }
+            return LibrarySnapshot(roots, ordered, albums, artists, duplicates)
+        }
+
+        internal fun songKey(track: Track): String =
+            SongMatcher.asciiKey(SongMatcher.bareTitle(track.title)).takeIf { it.length >= 4 }
+                ?: SongMatcher.bareKey(track.title)
+
+        /**
+         * Un album è il suo nome, a prescindere da cartella e artisti: le tracce
+         * dello stesso disco sparse in più cartelle (iTunes, la copia tornata dal
+         * telefono) o con artisti diversi (colonne sonore, featuring) restano un
+         * album solo. Maiuscole e punteggiatura non contano: "Clair Obscur:
+         * Expedition 33" e "Clair Obscur_ Expedition 33" sono lo stesso disco.
+         */
+        internal fun albumKey(track: Track): String =
+            SongMatcher.compact(track.album).ifEmpty { track.album.trim().lowercase() }
+
         val Empty = LibrarySnapshot(emptyList(), emptyList(), emptyList(), emptyList())
     }
 }
@@ -177,32 +218,50 @@ class Library(private val indexFile: File) {
         _scan.value = ScanState.Idle
     }
 
+    private fun albumKey(track: Track) = LibrarySnapshot.albumKey(track)
+    private fun songKey(track: Track) = LibrarySnapshot.songKey(track)
+
+    /** L'ultima lettura delle cartelle: i brani degli altri PC si aggiungono a questa. */
+    private var local: Pair<List<File>, List<Track>> = emptyList<File>() to emptyList()
+    private var remote: List<Track> = emptyList()
+
+    /**
+     * I brani dei miei altri PC (Xaos Beam), da mostrare insieme a quelli di
+     * qui. Lo stesso brano presente anche qui resta quello locale: l'altro
+     * diventa un suo alias, così preferiti e playlist che lo indicano valgono.
+     */
+    @Synchronized
+    fun setRemote(tracks: List<Track>) {
+        if (tracks == remote) return
+        remote = tracks
+        if (_snapshot.value !== LibrarySnapshot.Empty || tracks.isNotEmpty()) publish(local.first, local.second)
+    }
+
+    @Synchronized
     private fun publish(roots: List<File>, all: List<Track>) {
+        local = roots to all
         val duplicates = mutableListOf<DuplicateGroup>()
-        val tracks = mergeDuplicates(mergeTwins(all), duplicates)
-        val albums = tracks
-            .groupBy { albumKey(it) }
-            .map { (key, list) ->
-                val sorted = list.sortedWith(compareBy({ it.discNumber }, { it.trackNumber }, { it.title.lowercase() }))
-                Album(
-                    key = key,
-                    title = sorted.first().album,
-                    // L'artista dell'album è quello più frequente fra le tracce:
-                    // le colonne sonore hanno un artista diverso per brano.
-                    artist = sorted.groupingBy { it.albumArtist }.eachCount().maxBy { it.value }.key,
-                    year = sorted.maxOf { it.year },
-                    tracks = sorted,
-                )
+        val tracks = withRemote(mergeDuplicates(mergeTwins(all), duplicates), remote)
+        _snapshot.value = LibrarySnapshot.snapshotOf(tracks, roots, duplicates.sortedBy { it.kept.title.lowercase() })
+    }
+
+    /** [locals] più i brani di [remotes] che qui non ci sono già. */
+    private fun withRemote(locals: List<Track>, remotes: List<Track>): List<Track> {
+        if (remotes.isEmpty()) return locals
+        val result = locals.toMutableList()
+        val byKey = HashMap<String, MutableList<Int>>()
+        result.forEachIndexed { i, t -> byKey.getOrPut(albumKey(t) + "|" + songKey(t)) { mutableListOf() } += i }
+        remotes.forEach { r ->
+            val key = albumKey(r) + "|" + songKey(r)
+            val same = byKey[key]?.firstOrNull { SongMatcher.sameSong(result[it], r) }
+            if (same != null) {
+                result[same] = result[same].let { it.copy(aliases = it.aliases + r.path) }
+            } else {
+                byKey.getOrPut(key) { mutableListOf() } += result.size
+                result += r
             }
-            .sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
-
-        val artists = albums
-            .groupBy { it.artist }
-            .map { (name, list) -> Artist(name, list.sortedByDescending { it.year }) }
-            .sortedBy { it.name.lowercase() }
-
-        val ordered = albums.flatMap { it.tracks }
-        _snapshot.value = LibrarySnapshot(roots, ordered, albums, artists, duplicates.sortedBy { it.kept.title.lowercase() })
+        }
+        return result
     }
 
     /**
@@ -256,10 +315,6 @@ class Library(private val indexFile: File) {
         { it.path },
     )
 
-    private fun songKey(track: Track): String =
-        SongMatcher.asciiKey(SongMatcher.bareTitle(track.title)).takeIf { it.length >= 4 }
-            ?: SongMatcher.bareKey(track.title)
-
     /**
      * Unisce le due versioni dello stesso brano: `Album/brano.flac` e
      * `Album/MP3/brano.mp3` diventano un solo brano, che si ascolta in FLAC e
@@ -277,16 +332,6 @@ class Library(private val indexFile: File) {
                 aliases = group.filter { it !== primary }.map { it.path },
             )
         }
-
-    /**
-     * Un album è il suo nome, a prescindere da cartella e artisti: le tracce
-     * dello stesso disco sparse in più cartelle (iTunes, la copia tornata dal
-     * telefono) o con artisti diversi (colonne sonore, featuring) restano un
-     * album solo. Maiuscole e punteggiatura non contano: "Clair Obscur:
-     * Expedition 33" e "Clair Obscur_ Expedition 33" sono lo stesso disco.
-     */
-    private fun albumKey(track: Track): String =
-        SongMatcher.compact(track.album).ifEmpty { track.album.trim().lowercase() }
 
     private fun readTrack(file: File): Track? = runCatching {
         val audio = AudioFileIO.read(file)

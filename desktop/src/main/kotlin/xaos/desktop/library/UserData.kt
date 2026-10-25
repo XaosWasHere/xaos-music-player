@@ -94,8 +94,15 @@ class UserData(private val file: File) {
     fun isFavorite(track: Track, state: UserDataState = _state.value): Boolean =
         track.allPaths.any { it in state.favorites }
 
+    /**
+     * Un brano del PC di qualcun altro si ascolta e basta: non entra in
+     * preferiti, playlist e ascolti di qui.
+     */
+    private fun foreign(track: Track) = xaos.desktop.beam.RemoteMedia.isOthers(track.path)
+
     fun toggleFavorite(track: Track) = update { s ->
-        if (isFavorite(track, s)) s.copy(favorites = s.favorites - track.allPaths.toSet())
+        if (foreign(track)) s
+        else if (isFavorite(track, s)) s.copy(favorites = s.favorites - track.allPaths.toSet())
         else s.copy(favorites = s.favorites + track.path).withRef(track)
     }
 
@@ -104,8 +111,9 @@ class UserData(private val file: File) {
     fun createPlaylist(name: String, tracks: List<Track> = emptyList()): String {
         val id = "pc_${System.currentTimeMillis()}"
         update { s ->
-            s.copy(playlists = s.playlists + Playlist(id, name.trim().ifEmpty { "Nuova playlist" }, tracks.map { it.path }.distinct()))
-                .withRefs(tracks)
+            val own = tracks.filterNot(::foreign)
+            s.copy(playlists = s.playlists + Playlist(id, name.trim().ifEmpty { "Nuova playlist" }, own.map { it.path }.distinct()))
+                .withRefs(own)
         }
         return id
     }
@@ -129,7 +137,8 @@ class UserData(private val file: File) {
     fun deletePlaylist(id: String) = update { s -> s.copy(playlists = s.playlists.filterNot { it.id == id }) }
 
     /** Aggiunge in coda i brani che la playlist non ha già, come sul telefono. */
-    fun addToPlaylist(id: String, tracks: List<Track>) = update { s ->
+    fun addToPlaylist(id: String, all: List<Track>) = update { s ->
+        val tracks = all.filterNot(::foreign)
         s.copy(playlists = s.playlists.map { pl ->
             if (pl.id != id) pl
             else pl.copy(paths = pl.paths + tracks.filter { t -> t.allPaths.none { it in pl.paths } }.map { it.path }.distinct())
@@ -152,6 +161,7 @@ class UserData(private val file: File) {
     // ------------------------------------------------------------ ascolti
 
     fun recordPlay(track: Track, at: Long) = update { s ->
+        if (foreign(track)) return@update s
         s.copy(plays = (s.plays + PlayEntry(track.path, at)).takeLast(MAX_PLAYS)).withRef(track)
     }
 

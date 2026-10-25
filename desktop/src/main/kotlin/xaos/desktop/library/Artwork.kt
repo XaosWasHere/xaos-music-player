@@ -55,11 +55,14 @@ object ArtworkLoader {
         val image = withContext(Dispatchers.IO) {
             gate.withPermit { readBytes(track)?.let { decode(it, sizePx) } }
         }
-        synchronized(cache) { cache[k] = image }
+        // La copertina di un altro PC che non è arrivata (il PC spento, o ancora
+        // da ritrovare) si richiede la prossima volta, invece di restare vuota.
+        if (image != null || !xaos.desktop.beam.RemoteMedia.isRemote(track.path)) synchronized(cache) { cache[k] = image }
         return image
     }
 
     private fun key(track: Track, sizePx: Int): String {
+        if (xaos.desktop.beam.RemoteMedia.isRemote(track.path)) return "${track.path}@$sizePx"
         // Le tracce di un album con la copertina di cartella condividono la
         // stessa immagine: stessa chiave, una sola decodifica.
         val sidecar = sidecarFor(track.file)
@@ -75,6 +78,8 @@ object ArtworkLoader {
     fun rawBytes(track: Track): ByteArray? = readBytes(track)
 
     private fun readBytes(track: Track): ByteArray? {
+        // Un brano di un altro PC: la copertina la manda lui.
+        if (xaos.desktop.beam.RemoteMedia.isRemote(track.path)) return xaos.desktop.beam.RemoteMedia.artBytes(track.path)
         sidecarFor(track.file)?.let { return it.readBytes() }
         if (track.hasEmbeddedArt) {
             runCatching { AudioFileIO.read(track.file).tag?.firstArtwork?.binaryData }
