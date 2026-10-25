@@ -33,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -464,7 +466,13 @@ private fun Sidebar(
                 },
         ) {
             Row(verticalAlignment = Alignment.Bottom) {
-                DotText("XAOS", color = colors.ink, pitch = 4.dp)
+                // L'animazione d'avvio finisce qui: le serve sapere dove sta.
+                DotText(
+                    "XAOS",
+                    color = colors.ink,
+                    pitch = 4.dp,
+                    modifier = Modifier.onGloballyPositioned { coordinates -> IntroTargets.logo = coordinates.boundsInWindow() },
+                )
                 Spacer(Modifier.width(8.dp))
                 if (update != null) PulsingDot(Modifier.padding(bottom = 2.dp))
                 else AccentDot(size = 7.dp, modifier = Modifier.padding(bottom = 2.dp))

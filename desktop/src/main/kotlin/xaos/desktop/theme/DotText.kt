@@ -51,6 +51,9 @@ fun DotText(
     }
 }
 
+/** Le righe di una lettera (cinque caratteri "0"/"1" per riga), per chi la disegna a modo suo. */
+fun dotGlyph(c: Char): List<String> = GLYPHS[c.uppercaseChar()] ?: GLYPHS['?']!!
+
 private fun layout(text: String): List<List<String>> {
     val plain = Normalizer.normalize(text.uppercase(), Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")

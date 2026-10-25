@@ -150,6 +150,8 @@ private fun runApp(openFiles: List<File>) = application {
     // XAOS_START=MINI apre direttamente il miniplayer: serve solo per provarlo.
     var mini by remember { mutableStateOf(System.getenv("XAOS_START") == "MINI") }
     var mediaBridge by remember { mutableStateOf<MediaBridge?>(null) }
+    // L'animazione d'avvio, tranne quando si parte dal miniplayer.
+    var intro by remember { mutableStateOf(!mini) }
     val mainWindow = remember { arrayOfNulls<java.awt.Window>(1) }
     /**
      * Il miniplayer non è una finestra in più: è Xaos che si rimpicciolisce.
@@ -234,7 +236,14 @@ private fun runApp(openFiles: List<File>) = application {
             // Tutta la finestra accetta un file .xtheme trascinato.
             xaos.desktop.ui.ThemeDropZone(settings) {
               androidx.compose.foundation.layout.Box {
-                XaosDesktopApp(
+                // Il primo fotogramma è solo l'animazione d'avvio: la finestra
+                // compare subito, e l'interfaccia si compone dal successivo, sotto.
+                var appReady by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    appReady = true
+                }
+                if (appReady) XaosDesktopApp(
                     settings = settings,
                     library = library,
                     player = player,
@@ -305,6 +314,7 @@ private fun runApp(openFiles: List<File>) = application {
                 )
                 // Un dispositivo che chiede di essere riconosciuto come mio: si conferma qui.
                 xaos.desktop.ui.BeamOwnershipPrompt(beam)
+                if (intro) xaos.desktop.ui.StartupIntro(onFinished = { intro = false })
               }
             }
           }
