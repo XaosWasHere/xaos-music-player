@@ -50,6 +50,7 @@ import xaos.desktop.sync.DataSyncStatus
 import xaos.desktop.i18n.t
 import xaos.desktop.i18n.tDot
 import xaos.desktop.theme.DotText
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import java.util.Locale
 
@@ -114,7 +115,7 @@ fun PhoneScreen(
         )
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
             ScreenTitle(
                 tDot("TELEFONO"),
@@ -152,7 +153,7 @@ fun PhoneScreen(
                     t("CONFERMA SUL TELEFONO"),
                     t("Sul telefono è comparso \"Consentire il debug USB?\": tocca Consenti (e \"Consenti sempre da questo computer\", così non lo chiede più)."),
                 )
-                is PhoneState.Connected -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                is PhoneState.Connected -> Column(verticalArrangement = Arrangement.spacedBy(Gap.grid)) {
                     AppCard(
                         phone = s,
                         install = install,
@@ -240,7 +241,7 @@ fun PhoneScreen(
 /** Le due direzioni, come i filtri a pillola del resto dell'app. */
 @Composable
 private fun DirectionSelector(importMode: Boolean, onChange: (Boolean) -> Unit) {
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
         PillButton(t("INVIA AL TELEFONO"), onClick = { onChange(false) }, icon = XaosIcons.Phone, filled = !importMode)
         PillButton(t("IMPORTA DAL TELEFONO"), onClick = { onChange(true) }, icon = XaosIcons.Download, filled = importMode)
     }
@@ -331,10 +332,10 @@ private fun ImportPanel(
     onOpenSettings: () -> Unit,
 ) {
     val colors = Xaos.colors
-    Column(Modifier.fillMaxWidth().nothingCard().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(XaosIcons.Folder, null, tint = colors.ink, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
             Column(Modifier.weight(1f)) {
                 Text(t("SUL PC IN"), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
                 Text(
@@ -349,8 +350,8 @@ private fun ImportPanel(
         }
         Hairline()
         when {
-            status is ImportStatus.Running -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            status is ImportStatus.Running -> Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     DotText("${(status.fraction * 100).toInt()}%", color = colors.ink, pitch = 5.dp)
                     Text(
                         "[${status.done}/${status.total}] · ${formatBytes(status.doneBytes)} / ${formatBytes(status.totalBytes)}",
@@ -361,24 +362,24 @@ private fun ImportPanel(
                 DotProgressLine(status.fraction, modifier = Modifier.fillMaxWidth().height(10.dp), spacing = 6.dp, radius = 1.8.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     DotSpinner(size = 16.dp)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(Gap.icon))
                     Text(status.name, style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     PillButton(t("ANNULLA"), onClick = onCancel, icon = XaosIcons.Close)
                 }
             }
             plan == null || status is ImportStatus.Planning -> Row(verticalAlignment = Alignment.CenterVertically) {
                 DotSpinner(size = 22.dp)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Text(t("CONFRONTO FRA TELEFONO E PC…"), style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
             }
             else -> {
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.xxl), verticalArrangement = Arrangement.spacedBy(Gap.l)) {
                     BigStat(chosen.size.toString(), t("DA IMPORTARE"))
                     BigStat(formatBytes(chosen.sumOf { it.size }), t("DA COPIARE"))
                     BigStat(plan.onlyOnPhone.size.toString(), t("SOLO SUL TELEFONO"))
                     BigStat(plan.phoneTotal.toString(), t("BRANI SUL TELEFONO"))
                 }
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(
                         text = when {
                             plan.onlyOnPhone.isEmpty() -> t("IL PC HA GIÀ TUTTO")
@@ -422,11 +423,11 @@ private fun ImportAlbumRow(
     val colors = Xaos.colors
     val first = entries.first()
     Row(
-        Modifier.fillMaxWidth().hoverRow().pressable(onExpand).padding(horizontal = 12.dp, vertical = 9.dp),
+        Modifier.fillMaxWidth().hoverRow().pressable(onExpand).padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         XaosCheckbox(check, onToggle)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Gap.icon))
         Column(Modifier.weight(1f)) {
             Text(
                 first.album.ifBlank { first.path.substringBeforeLast('/').substringAfterLast('/') }.uppercase(),
@@ -444,7 +445,7 @@ private fun ImportAlbumRow(
             )
         }
         Text("[$chosen/${entries.size}] · ${formatBytes(entries.sumOf { it.size })}", style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Gap.s))
         Icon(
             XaosIcons.ChevronDown,
             if (expanded) t("Chiudi") else t("Mostra i brani"),
@@ -458,20 +459,23 @@ private fun ImportAlbumRow(
 private fun ImportTrackRow(file: PhoneFile, checked: Boolean, onToggle: () -> Unit) {
     val colors = Xaos.colors
     Row(
-        Modifier.fillMaxWidth().padding(start = 46.dp).hoverRow().pressable(onToggle).padding(horizontal = 12.dp, vertical = 5.dp),
+        Modifier.fillMaxWidth().padding(start = CHILD_INDENT).hoverRow().pressable(onToggle).padding(horizontal = Gap.rowH, vertical = Gap.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         XaosCheckbox(if (checked) Check.ON else Check.OFF, onToggle, size = 16.dp)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Text(file.title, style = MaterialTheme.typography.bodyMedium, color = if (checked) colors.ink else colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(file.path.substringAfterLast('/'), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(formatDuration(file.durationMs), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Text(formatBytes(file.size), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, modifier = Modifier.width(64.dp))
     }
 }
+
+/** Le righe dei brani rientrano fin dove comincia il testo dell'album, dopo la sua casella. */
+private val CHILD_INDENT = Gap.rowH + 20.dp + Gap.icon
 
 private fun checkOf(chosen: Int, total: Int): Check = when (chosen) {
     0 -> Check.OFF
@@ -488,13 +492,13 @@ private fun SelectAllRow(
     onToggle: () -> Unit,
 ) {
     val colors = Xaos.colors
-    Column(Modifier.padding(top = 28.dp)) {
+    Column(Modifier.padding(top = Gap.section)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Gap.rowH, vertical = Gap.rowV),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             XaosCheckbox(state, onToggle)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Gap.icon))
             Text(
                 if (state == Check.ON) t("DESELEZIONA TUTTO") else t("SELEZIONA TUTTO"),
                 style = MaterialTheme.typography.labelLarge,
@@ -512,10 +516,10 @@ private fun SelectAllRow(
             t("Le spunte vengono ricordate: quello che togli resta escluso anche le prossime volte."),
             style = MaterialTheme.typography.labelSmall,
             color = colors.inkTertiary,
-            modifier = Modifier.padding(start = 46.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = CHILD_INDENT, bottom = Gap.s),
         )
         Hairline()
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Gap.xs))
     }
 }
 
@@ -531,13 +535,13 @@ private fun AlbumSelectRow(
     val colors = Xaos.colors
     val first = entries.first().track
     Row(
-        Modifier.fillMaxWidth().hoverRow().pressable(onExpand).padding(horizontal = 12.dp, vertical = 7.dp),
+        Modifier.fillMaxWidth().hoverRow().pressable(onExpand).padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         XaosCheckbox(check, onToggle)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Gap.icon))
         ArtworkImage(first, size = 38.dp, corner = 6.dp)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Text(
                 first.album.uppercase(),
@@ -553,7 +557,7 @@ private fun AlbumSelectRow(
             style = MaterialTheme.typography.labelMedium,
             color = colors.inkTertiary,
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Gap.s))
         Icon(
             XaosIcons.ChevronDown,
             if (expanded) t("Chiudi") else t("Mostra i brani"),
@@ -569,18 +573,18 @@ private fun TrackSelectRow(item: SyncItem, checked: Boolean, onToggle: () -> Uni
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 46.dp)
+            .padding(start = CHILD_INDENT)
             .hoverRow()
             .pressable(onToggle)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = Gap.rowH, vertical = Gap.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         XaosCheckbox(if (checked) Check.ON else Check.OFF, onToggle, size = 16.dp)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         // Già sul telefono, ma modificato sul PC da allora: va rimandato.
         if (item.isUpdate) {
             Tag(t("AGGIORNATO"))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Gap.s))
         }
         Text(
             item.track.title,
@@ -591,7 +595,7 @@ private fun TrackSelectRow(item: SyncItem, checked: Boolean, onToggle: () -> Uni
             overflow = TextOverflow.Ellipsis,
         )
         Text(item.file.extension.uppercase(), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Text(formatBytes(item.size), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, modifier = Modifier.width(64.dp))
     }
 }
@@ -611,10 +615,10 @@ private fun ConnectedPanel(
     onOpenSettings: () -> Unit,
 ) {
     val colors = Xaos.colors
-    Column(Modifier.fillMaxWidth().nothingCard().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(XaosIcons.Phone, null, tint = colors.ink, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
             Column(Modifier.weight(1f)) {
                 Text(state.name.uppercase(), style = MaterialTheme.typography.titleLarge, color = colors.ink)
                 // Cartella e versione si cambiano dalle impostazioni: un clic ci porta.
@@ -626,7 +630,7 @@ private fun ConnectedPanel(
                 )
             }
             AccentDot(size = 8.dp)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Gap.s))
             Text(t("COLLEGATO"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
         }
 
@@ -636,7 +640,7 @@ private fun ConnectedPanel(
             status is SyncStatus.Running -> RunningView(status, onCancel)
             plan == null || status is SyncStatus.Planning -> Row(verticalAlignment = Alignment.CenterVertically) {
                 DotSpinner(size = 22.dp)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Text(t("CONFRONTO CON LA LIBRERIA DEL TELEFONO…"), style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
             }
             else -> PlanView(plan, selected, onSync, onRefresh)
@@ -663,13 +667,13 @@ private fun PlanView(plan: SyncPlan, selected: List<SyncItem>, onSync: () -> Uni
     val colors = Xaos.colors
     val bytes = selected.sumOf { it.size }
     val fits = plan.freeBytes == null || bytes < plan.freeBytes - SyncPlan.SPACE_MARGIN
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.xxl), verticalArrangement = Arrangement.spacedBy(Gap.l)) {
         BigStat(selected.size.toString(), t("DA INVIARE"))
         BigStat(formatBytes(bytes), t("DA COPIARE"))
         BigStat(plan.alreadyThere.toString(), t("GIÀ SUL TELEFONO"))
         plan.freeBytes?.let { BigStat(formatBytes(it), t("SPAZIO LIBERO")) }
     }
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
         PillButton(
             text = when {
                 plan.missing.isEmpty() -> t("TUTTO SINCRONIZZATO")
@@ -695,8 +699,8 @@ private fun PlanView(plan: SyncPlan, selected: List<SyncItem>, onSync: () -> Uni
 @Composable
 private fun RunningView(status: SyncStatus.Running, onCancel: () -> Unit) {
     val colors = Xaos.colors
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
             DotText("${(status.fraction * 100).toInt()}%", color = colors.ink, pitch = 5.dp)
             Text(
                 "[${status.doneFiles}/${status.totalFiles}] · ${formatBytes(status.doneBytes)} / ${formatBytes(status.totalBytes)}",
@@ -707,7 +711,7 @@ private fun RunningView(status: SyncStatus.Running, onCancel: () -> Unit) {
         DotProgressLine(status.fraction, modifier = Modifier.fillMaxWidth().height(10.dp), spacing = 6.dp, radius = 1.8.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             DotSpinner(size = 16.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.icon))
             Text(status.currentName, style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             PillButton(t("ANNULLA"), onClick = onCancel, icon = XaosIcons.Close)
         }
@@ -717,7 +721,7 @@ private fun RunningView(status: SyncStatus.Running, onCancel: () -> Unit) {
 @Composable
 private fun BigStat(value: String, label: String) {
     val colors = Xaos.colors
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         DotText(value, color = colors.ink, pitch = 4.dp)
         Text(label, style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
     }
@@ -728,7 +732,7 @@ private fun ResultLine(text: String, onDismiss: () -> Unit) {
     val colors = Xaos.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
         AccentDot(size = 6.dp)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Gap.s))
         Text(text, style = MaterialTheme.typography.labelLarge, color = colors.ink, modifier = Modifier.weight(1f))
         Icon(XaosIcons.Close, t("Chiudi"), tint = colors.inkTertiary, modifier = Modifier.size(16.dp).pressable(onDismiss))
     }
@@ -737,10 +741,10 @@ private fun ResultLine(text: String, onDismiss: () -> Unit) {
 @Composable
 private fun InfoCard(title: String, body: String) {
     val colors = Xaos.colors
-    Column(Modifier.fillMaxWidth().nothingCard().padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AccentDot(size = 7.dp, color = colors.track)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.s))
             Text(title, style = MaterialTheme.typography.labelLarge, color = colors.ink)
         }
         Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
@@ -768,9 +772,9 @@ private fun AppCard(
     val justInstalled = install is AppInstall.Done
     val busyOrFailed = install is AppInstall.Installing || install is AppInstall.Failed
     if (phone.appInstalled && !justInstalled && !updateAvailable && !busyOrFailed) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Gap.xs), verticalAlignment = Alignment.CenterVertically) {
             AccentDot(size = 6.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.s))
             Text(
                 t("XAOS PER ANDROID INSTALLATO SUL TELEFONO") + (phone.appVersionName?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.labelMedium,
@@ -783,10 +787,10 @@ private fun AppCard(
     }
     val isUpdate = phone.appInstalled
     Row(
-        Modifier.fillMaxWidth().nothingCard().padding(18.dp),
+        Modifier.fillMaxWidth().nothingCard().padding(Gap.panel),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Tag(
                     when {
@@ -796,7 +800,7 @@ private fun AppCard(
                         else -> t("NON INSTALLATO")
                     }
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Gap.s))
                 Text(t("XAOS PER ANDROID"), style = MaterialTheme.typography.labelLarge, color = colors.ink)
             }
             Text(
@@ -817,14 +821,14 @@ private fun AppCard(
                 color = colors.inkSecondary,
             )
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Gap.l))
         when {
             install is AppInstall.Installing -> Row(verticalAlignment = Alignment.CenterVertically) {
                 DotSpinner(size = 20.dp)
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Gap.icon))
                 Text(t("INSTALLAZIONE…"), style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
             }
-            justInstalled -> androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            justInstalled -> androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                 PillButton(t("APRI SUL TELEFONO"), onClick = onLaunch, icon = XaosIcons.Phone, filled = true)
                 PillButton("OK", onClick = onDismiss)
             }
@@ -894,10 +898,10 @@ private fun ConfirmInstallDialog(
 private fun DataSyncCard(dataSync: DataSync, onSync: () -> Unit) {
     val colors = Xaos.colors
     val status by dataSync.status.collectAsState()
-    Row(Modifier.fillMaxWidth().nothingCard().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalAlignment = Alignment.CenterVertically) {
         Icon(XaosIcons.Favorite, null, tint = colors.ink, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.width(Gap.m))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
             Text(t("PREFERITI · PLAYLIST · ASCOLTI"), style = MaterialTheme.typography.labelLarge, color = colors.ink)
             when (val st = status) {
                 DataSyncStatus.Idle -> Text(t("Si scambiano nei due sensi a ogni collegamento."), style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
@@ -909,7 +913,7 @@ private fun DataSyncCard(dataSync: DataSync, onSync: () -> Unit) {
                 )
                 is DataSyncStatus.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
                     DotSpinner(size = 12.dp)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     Text(st.step, style = MaterialTheme.typography.labelSmall, color = colors.inkSecondary)
                 }
                 is DataSyncStatus.Done -> {
@@ -943,7 +947,7 @@ private fun DataSyncCard(dataSync: DataSync, onSync: () -> Unit) {
                 is DataSyncStatus.Failed -> Text(t("NON RIUSCITO · %s", st.message), style = MaterialTheme.typography.labelSmall, color = colors.accentInk)
             }
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Gap.l))
         PillButton(
             t("SINCRONIZZA ORA"),
             onClick = onSync,
@@ -968,17 +972,17 @@ private fun ThemeTransferCard(
     val status by dataSync.status.collectAsState()
     val phoneTheme by dataSync.phoneTheme.collectAsState()
     val busy = status is DataSyncStatus.Running || status == DataSyncStatus.NeedsAppUpdate || status == DataSyncStatus.NoApp
-    Row(Modifier.fillMaxWidth().nothingCard().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalAlignment = Alignment.CenterVertically) {
         Icon(XaosIcons.Contrast, null, tint = colors.ink, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.width(Gap.m))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
             Text(t("TEMA"), style = MaterialTheme.typography.labelLarge, color = colors.ink)
             Text(
                 t("Ognuno tiene il suo: scegli tu quale copiare sull'altro. I preset invece si sincronizzano da soli."),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.inkTertiary,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Gap.l), verticalAlignment = Alignment.CenterVertically) {
                 ThemeSide("PC", deskTheme, dark)
                 ThemeSide(t("TELEFONO"), phoneTheme, dark)
                 if (deskTheme.normalized() == phoneTheme) {
@@ -986,8 +990,8 @@ private fun ThemeTransferCard(
                 }
             }
         }
-        Spacer(Modifier.width(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+        Spacer(Modifier.width(Gap.l))
+        Column(verticalArrangement = Arrangement.spacedBy(Gap.s), horizontalAlignment = Alignment.End) {
             PillButton(t("PC → TELEFONO"), onClick = { onTransfer(xaos.desktop.sync.ThemeTransfer.PC_TO_PHONE) }, enabled = !busy)
             PillButton(t("TELEFONO → PC"), onClick = { onTransfer(xaos.desktop.sync.ThemeTransfer.PHONE_TO_PC) }, enabled = !busy)
         }
@@ -1001,7 +1005,7 @@ private fun ThemeSide(label: String, theme: xaos.desktop.CustomTheme?, dark: Boo
         if (theme != null) ThemePreview(theme, dark) else Box(Modifier.size(width = 46.dp, height = 30.dp), contentAlignment = Alignment.Center) {
             Text("?", style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Gap.s))
         Column {
             Text(label, style = MaterialTheme.typography.labelMedium, color = colors.ink)
             Text(
@@ -1029,23 +1033,23 @@ private fun LyricsPanel(phone: PhoneSync) {
 
     when (val c = check) {
         LyricsCheck.Idle -> Unit
-        is LyricsCheck.Checking -> Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        is LyricsCheck.Checking -> Row(Modifier.padding(horizontal = Gap.xs), verticalAlignment = Alignment.CenterVertically) {
             DotSpinner(size = 16.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.icon))
             Text(t("CONTROLLO DEI TESTI SUL TELEFONO  %d/%d", c.done, c.total), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
         }
-        is LyricsCheck.Updating -> Column(Modifier.fillMaxWidth().nothingCard().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        is LyricsCheck.Updating -> Column(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
             SectionHeader(t("AGGIORNAMENTO DEI TESTI"), count = c.total)
             DotProgressLine(c.done.toFloat() / c.total.coerceAtLeast(1), modifier = Modifier.fillMaxWidth().height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 DotSpinner(size = 14.dp)
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Gap.icon))
                 Text("[${c.done}/${c.total}]  ${c.name}", style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        is LyricsCheck.Updated -> Row(Modifier.fillMaxWidth().nothingCard().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        is LyricsCheck.Updated -> Row(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalAlignment = Alignment.CenterVertically) {
             AccentDot(size = 6.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.s))
             Text(
                 t("TESTI AGGIORNATI SUL TELEFONO · [%d]", c.ok) + if (c.failed > 0) " · " + t("[%d] NON RIUSCITI", c.failed) else "",
                 style = MaterialTheme.typography.labelLarge,
@@ -1056,7 +1060,7 @@ private fun LyricsPanel(phone: PhoneSync) {
         }
         is LyricsCheck.Ready -> if (c.updates.isNotEmpty()) {
             val chosen = c.updates.filter { it.track.path !in deselected }
-            Column(Modifier.fillMaxWidth().nothingCard().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                 SectionHeader(t("TESTI DA AGGIORNARE SUL TELEFONO"), count = c.updates.size) {
                     PillButton(
                         t("AGGIORNA TESTI [%d]", chosen.size),
@@ -1071,12 +1075,12 @@ private fun LyricsPanel(phone: PhoneSync) {
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.inkTertiary,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(horizontal = Gap.rowH), verticalAlignment = Alignment.CenterVertically) {
                     val all = chosen.size == c.updates.size
                     XaosCheckbox(checkOf(chosen.size, c.updates.size), onClick = {
                         if (all) deselected.addAll(c.updates.map { it.track.path }) else deselected.clear()
                     }, size = 18.dp)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Gap.m))
                     Text(if (all) t("DESELEZIONA TUTTO") else t("SELEZIONA TUTTO"), style = MaterialTheme.typography.labelMedium, color = colors.ink)
                 }
                 c.updates.forEach { u ->
@@ -1084,15 +1088,15 @@ private fun LyricsPanel(phone: PhoneSync) {
                     Row(
                         Modifier.fillMaxWidth().hoverRow().pressable {
                             if (on) deselected.add(u.track.path) else deselected.remove(u.track.path)
-                        }.padding(horizontal = 6.dp, vertical = 5.dp),
+                        }.padding(horizontal = Gap.rowH, vertical = Gap.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         XaosCheckbox(if (on) Check.ON else Check.OFF, onClick = {
                             if (on) deselected.add(u.track.path) else deselected.remove(u.track.path)
                         }, size = 16.dp)
-                        Spacer(Modifier.width(12.dp))
+                        Spacer(Modifier.width(Gap.m))
                         ArtworkImage(u.track, size = 30.dp, corner = 5.dp)
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(Gap.icon))
                         Column(Modifier.weight(1f)) {
                             Text(u.track.title, style = MaterialTheme.typography.bodyMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(u.phonePath.substringAfterLast('/'), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)

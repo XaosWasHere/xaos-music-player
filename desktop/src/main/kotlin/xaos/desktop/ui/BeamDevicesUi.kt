@@ -39,6 +39,7 @@ import xaos.desktop.beam.BeamServer
 import xaos.desktop.beam.FoundPc
 import xaos.desktop.beam.RemoteState
 import xaos.desktop.i18n.t
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 
 /**
@@ -129,18 +130,18 @@ private fun DeviceRow(
 ) {
     val colors = Xaos.colors
     Row(
-        Modifier.fillMaxWidth().hoverRow().padding(horizontal = 10.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().hoverRow().padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(20.dp)) { AccentDot(size = 8.dp, color = if (live) colors.accent else colors.track) }
         Icon(icon, null, tint = colors.ink, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Text(name.uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(status, style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
         }
         MineChoice(mine, onMine)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         PillButton(t("TOGLI"), onClick = onForget)
     }
 }
@@ -164,13 +165,13 @@ fun BeamOwnershipPrompt(beam: BeamServer) {
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.width(460.dp).nothingCard().padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.width(460.dp).nothingCard().padding(Gap.panel),
+            verticalArrangement = Arrangement.spacedBy(Gap.block),
         ) {
             SectionHeader("XAOS BEAM")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (pc) XaosIcons.Computer else XaosIcons.Phone, null, tint = colors.ink, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Text(name.uppercase(), style = MaterialTheme.typography.titleLarge, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(
@@ -184,7 +185,7 @@ fun BeamOwnershipPrompt(beam: BeamServer) {
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.inkTertiary,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                 PillButton(t("CONFERMA"), onClick = { beam.acceptIncoming(name) }, filled = true)
                 PillButton(t("RIFIUTA"), onClick = { beam.refuseIncoming(name) })
             }
@@ -195,7 +196,7 @@ fun BeamOwnershipPrompt(beam: BeamServer) {
 /** MIO o DI ALTRI: due pillole, quella scelta piena. */
 @Composable
 private fun MineChoice(mine: Boolean, onChange: (Boolean) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Gap.buttons)) {
         PillButton(t("MIO"), onClick = { onChange(true) }, filled = mine)
         PillButton(t("DI ALTRI"), onClick = { onChange(false) }, filled = !mine)
     }
@@ -221,7 +222,7 @@ internal fun BeamPcFinder(beam: BeamServer) {
         Text(t("PC NELLA RETE"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, modifier = Modifier.weight(1f))
         if (scanning) {
             DotSpinner(size = 16.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.s))
         }
         PillButton(t("CERCA"), onClick = client::scan, icon = XaosIcons.Sync, enabled = !scanning)
     }
@@ -234,12 +235,12 @@ internal fun BeamPcFinder(beam: BeamServer) {
     }
     found.forEach { pc ->
         Row(
-            Modifier.fillMaxWidth().hoverRow().padding(horizontal = 10.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().hoverRow().padding(horizontal = Gap.rowH, vertical = Gap.rowV),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(20.dp))
             Icon(XaosIcons.Computer, null, tint = colors.ink, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
             Column(Modifier.weight(1f)) {
                 Text(pc.name.uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${pc.host}:${pc.port}", style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
@@ -248,7 +249,7 @@ internal fun BeamPcFinder(beam: BeamServer) {
         }
         if (selected?.id == pc.id) PairForm(pc, client) { selected = null }
     }
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Gap.buttons)) {
         XaosTextField(
             t("INDIRIZZO DI UN ALTRO PC"),
             address,
@@ -277,8 +278,8 @@ private fun PairForm(pc: FoundPc, client: BeamClient, onDone: () -> Unit) {
     var busy by remember(pc.id) { mutableStateOf(false) }
     var error by remember(pc.id) { mutableStateOf<String?>(null) }
     Column(
-        Modifier.fillMaxWidth().nothingCard().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().nothingCard().padding(Gap.card),
+        verticalArrangement = Arrangement.spacedBy(Gap.block),
     ) {
         Text(t("ABBINA %s", pc.name.uppercase()), style = MaterialTheme.typography.labelLarge, color = colors.ink)
         XaosTextField(
@@ -295,7 +296,7 @@ private fun PairForm(pc: FoundPc, client: BeamClient, onDone: () -> Unit) {
             style = MaterialTheme.typography.labelSmall,
             color = colors.inkTertiary,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             PillButton(t("ABBINA"), filled = true, enabled = pin.length == 6 && !busy, onClick = {
                 busy = true
                 scope.launch {

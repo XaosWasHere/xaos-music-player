@@ -52,6 +52,7 @@ import xaos.desktop.library.displayName
 import xaos.desktop.i18n.t
 import xaos.desktop.online.LrcLib
 import xaos.desktop.online.LrcResult
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import java.io.File
 import javax.swing.JFileChooser
@@ -104,16 +105,16 @@ fun EditTrackScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
         },
         onCancel = onCancel,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Gap.xl)) {
             ArtworkPicker(track, artwork) { artwork = it }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                 XaosTextField(t("TITOLO"), title, { title = it })
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     XaosTextField(t("ARTISTA"), artist, { artist = it }, Modifier.weight(1f))
                     XaosTextField(t("ARTISTA DELL'ALBUM"), albumArtist, { albumArtist = it }, Modifier.weight(1f))
                 }
                 XaosTextField(t("ALBUM"), album, { album = it })
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     XaosTextField(t("GENERE"), genre, { genre = it }, Modifier.weight(1f))
                     XaosTextField(t("ANNO"), year, { year = it.filter(Char::isDigit).take(4) }, Modifier.width(110.dp))
                     XaosTextField(t("N. TRACCIA"), number, { number = it.filter(Char::isDigit).take(3) }, Modifier.width(110.dp))
@@ -184,12 +185,12 @@ fun EditAlbumScreen(album: Album?, onSaved: () -> Unit, onCancel: () -> Unit) {
         },
         onCancel = onCancel,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Gap.xl)) {
             ArtworkPicker(first, artwork) { artwork = it }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                 XaosTextField(t("ALBUM"), title, { title = it })
                 XaosTextField(t("ARTISTA DELL'ALBUM"), artist, { artist = it })
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     XaosTextField(t("GENERE"), genre, { genre = it }, Modifier.weight(1f), placeholder = if (commonGenre.isEmpty()) t("diversi") else "")
                     XaosTextField(t("ANNO"), year, { year = it.filter(Char::isDigit).take(4) }, Modifier.width(110.dp))
                 }
@@ -200,7 +201,7 @@ fun EditAlbumScreen(album: Album?, onSaved: () -> Unit, onCancel: () -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Gap.xl))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t("ORDINE DELLE TRACCE"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, modifier = Modifier.weight(1f))
             if (ordered.toList() != album.tracks) {
@@ -212,7 +213,7 @@ fun EditAlbumScreen(album: Album?, onSaved: () -> Unit, onCancel: () -> Unit) {
             else t("Trascina la maniglia o usa le frecce. Salvando, il numero di traccia di ogni brano diventa la sua posizione."),
             style = MaterialTheme.typography.labelSmall,
             color = colors.inkTertiary,
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+            modifier = Modifier.padding(top = Gap.xs, bottom = Gap.s),
         )
         ReorderableTracks(ordered)
     }
@@ -250,7 +251,7 @@ private fun ReorderableTracks(ordered: androidx.compose.runtime.snapshots.Snapsh
                     t("Trascina per riordinare"),
                     tint = colors.inkSecondary,
                     modifier = Modifier
-                        .padding(horizontal = 10.dp)
+                        .padding(horizontal = Gap.rowH)
                         .size(20.dp)
                         .pointerHoverIcon(androidx.compose.ui.input.pointer.PointerIcon(java.awt.Cursor(java.awt.Cursor.N_RESIZE_CURSOR)))
                         .pointerInput(ordered.size) {
@@ -279,19 +280,19 @@ private fun ReorderableTracks(ordered: androidx.compose.runtime.snapshots.Snapsh
                     modifier = Modifier.width(36.dp),
                 )
                 ArtworkImage(track, size = 34.dp, corner = 6.dp)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Column(Modifier.weight(1f)) {
                     Text(track.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(displayName(track.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(formatDuration(track.durationMs), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary, modifier = Modifier.padding(horizontal = 10.dp))
+                Text(formatDuration(track.durationMs), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary, modifier = Modifier.padding(horizontal = Gap.m))
                 CircleIconButton(XaosIcons.ArrowUp, t("Sposta su"), {
                     if (index > 0) ordered.add(index - 1, ordered.removeAt(index))
                 }, size = 30.dp, outlined = false, tint = if (index > 0) colors.inkSecondary else colors.track)
                 CircleIconButton(XaosIcons.ArrowDown, t("Sposta giù"), {
                     if (index < ordered.lastIndex) ordered.add(index + 1, ordered.removeAt(index))
                 }, size = 30.dp, outlined = false, tint = if (index < ordered.lastIndex) colors.inkSecondary else colors.track)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Gap.s))
             }
         }
     }
@@ -343,7 +344,7 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
         val wide = maxWidth > 780.dp
         val resultsWidth = minOf(380.dp, maxWidth * 0.42f)
         val editor = @Composable { modifier: Modifier ->
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (text.isNotBlank()) Tag(if (synced) t("SINCRONIZZATO") else t("SENZA TEMPI"))
                     Spacer(Modifier.weight(1f))
@@ -359,7 +360,7 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
                         icon = XaosIcons.Search,
                         enabled = !searching,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     PillButton(t("SVUOTA"), onClick = { text = "" }, enabled = text.isNotEmpty())
                 }
                 val shape = RoundedCornerShape(14.dp)
@@ -370,7 +371,7 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
                         .clip(shape)
                         .background(colors.card, shape)
                         .border(1.dp, colors.line, shape)
-                        .padding(16.dp),
+                        .padding(Gap.card),
                 ) {
                     if (loaded && text.isEmpty()) {
                         Text(
@@ -391,12 +392,12 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
         }
         val found = @Composable { modifier: Modifier ->
             results?.let { list ->
-                Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                     SectionHeader(t("TROVATI SU LRCLIB"), count = list.size)
                     if (list.isEmpty()) {
                         Text(t("Niente per questo brano."), style = MaterialTheme.typography.bodyMedium, color = colors.inkTertiary)
                     }
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(Gap.s)) {
                         items(list, key = { it.id }) { r ->
                             LrcCard(r, trackDurationMs = track.durationMs) { chosen -> text = chosen }
                         }
@@ -405,12 +406,12 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
             }
         }
         if (wide) {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Gap.grid)) {
                 editor(Modifier.weight(1f).fillMaxHeight())
                 if (results != null) found(Modifier.width(resultsWidth).fillMaxHeight())
             }
         } else {
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Gap.grid)) {
                 editor(Modifier.weight(1f).fillMaxWidth())
                 if (results != null) found(Modifier.fillMaxWidth().weight(0.8f))
             }
@@ -423,7 +424,7 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
 private fun LrcCard(result: LrcResult, trackDurationMs: Long, onUse: (String) -> Unit) {
     val colors = Xaos.colors
     val diff = ((result.duration ?: 0.0) * 1000 - trackDurationMs).let { kotlin.math.abs(it) / 1000 }
-    Column(Modifier.fillMaxWidth().nothingCard(RoundedCornerShape(14.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().nothingCard(RoundedCornerShape(14.dp)).padding(Gap.card), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
         Text(result.trackName.orEmpty(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             listOfNotNull(result.artistName, result.albumName).joinToString(" · "),
@@ -444,7 +445,7 @@ private fun LrcCard(result: LrcResult, trackDurationMs: Long, onUse: (String) ->
         if (preview.isNotEmpty()) {
             Text(preview, style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             result.syncedLyrics?.takeIf { it.isNotBlank() }?.let { PillButton(t("USA SINCRONIZZATO"), onClick = { onUse(it) }, filled = true) }
             result.plainLyrics?.takeIf { it.isNotBlank() }?.let { PillButton(t("USA TESTO"), onClick = { onUse(it) }) }
         }
@@ -466,14 +467,14 @@ private fun EditorFrame(
     content: @Composable () -> Unit,
 ) {
     val colors = Xaos.colors
-    Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 12.dp, bottom = 24.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = Gap.screen, end = Gap.screen, top = Gap.m, bottom = Gap.screen)) {
         Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f).padding(end = Gap.m), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
                 Tag(tag)
                 Text(title, style = MaterialTheme.typography.headlineMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalAlignment = Alignment.CenterVertically) {
                 if (saving) {
                     DotSpinner(size = 20.dp)
                     Text(savingLabel, style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
@@ -484,10 +485,10 @@ private fun EditorFrame(
             }
         }
         if (error != null) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Gap.m))
             Text(t("ERRORE · %s", error), style = MaterialTheme.typography.labelLarge, color = colors.accentInk)
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Gap.section))
         Box(
             Modifier
                 .weight(1f)
@@ -504,7 +505,7 @@ private fun EditorFrame(
 @Composable
 private fun ArtworkPicker(track: Track, chosen: File?, onPick: (File) -> Unit) {
     val colors = Xaos.colors
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Gap.m)) {
         Box(Modifier.pressable { pickImage()?.let(onPick) }) {
             if (chosen != null) {
                 val bitmap = remember(chosen) {
@@ -524,7 +525,7 @@ private fun ArtworkPicker(track: Track, chosen: File?, onPick: (File) -> Unit) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(XaosIcons.Edit, null, tint = colors.inkTertiary, modifier = Modifier.size(12.dp))
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Gap.xs))
             Text(
                 if (chosen != null) t("NUOVA: %s", chosen.name.uppercase()) else t("CLICCA PER CAMBIARE"),
                 style = MaterialTheme.typography.labelSmall,

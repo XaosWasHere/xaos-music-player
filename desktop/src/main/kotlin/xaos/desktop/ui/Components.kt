@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import xaos.desktop.i18n.t
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import kotlin.math.PI
 import kotlin.math.floor
@@ -177,10 +178,10 @@ fun SectionHeader(
     val c = Xaos.colors
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AccentDot()
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(Gap.s))
         Text(text, style = MaterialTheme.typography.labelLarge, color = c.ink)
         if (count != null) {
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(Gap.s))
             Text("[$count]", style = MaterialTheme.typography.labelLarge, color = c.inkTertiary)
         }
         Spacer(Modifier.weight(1f))
@@ -198,7 +199,7 @@ fun Tag(text: String, modifier: Modifier = Modifier) {
         maxLines = 1,
         modifier = modifier
             .background(c.accent, RoundedCornerShape(50))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = Gap.s, vertical = 3.dp),
     )
 }
 
@@ -256,9 +257,9 @@ fun PillButton(
             .background(if (filled && enabled) c.accent else c.card, shape)
             .then(if (filled && enabled) Modifier else Modifier.border(1.dp, c.line, shape))
             .then(if (enabled) Modifier.pressable(onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 9.dp),
+            .padding(horizontal = Gap.l, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Gap.s),
     ) {
         if (icon != null) Icon(icon, null, tint = content, modifier = Modifier.size(16.dp))
         Text(text, style = MaterialTheme.typography.labelLarge, color = content)
@@ -530,7 +531,7 @@ fun XaosTextField(
     val shape = RoundedCornerShape(12.dp)
     val focus = remember { MutableInteractionSource() }
     val focused by focus.collectIsFocusedAsState()
-    androidx.compose.foundation.layout.Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    androidx.compose.foundation.layout.Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = c.inkTertiary)
         Box(
             Modifier
@@ -538,7 +539,7 @@ fun XaosTextField(
                 .clip(shape)
                 .background(c.card, shape)
                 .border(1.dp, if (focused) c.accent else c.line, shape)
-                .padding(horizontal = 14.dp, vertical = 11.dp),
+                .padding(horizontal = Gap.l, vertical = 11.dp),
         ) {
             if (value.isEmpty() && placeholder.isNotEmpty()) {
                 Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.inkTertiary)

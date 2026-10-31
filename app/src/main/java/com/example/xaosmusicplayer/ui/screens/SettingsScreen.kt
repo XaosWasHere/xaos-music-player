@@ -44,6 +44,7 @@ import com.example.xaosmusicplayer.ui.components.SectionHeader
 import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.ThemeStore
 import com.example.xaosmusicplayer.ui.theme.Xaos
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Le impostazioni, tutte in un posto: ci si arriva dall'ingranaggio in alto a
@@ -78,7 +79,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Gap.screen),
         ) {
             Group(t("ASPETTO"))
             SettingRow(
@@ -112,7 +113,7 @@ fun SettingsScreen(
             LanguageSelector(
                 selected = I18n.choice,
                 onSelect = { I18n.setChoice(context, it) },
-                modifier = Modifier.padding(vertical = 12.dp),
+                modifier = Modifier.padding(vertical = Gap.m),
             )
 
             Group(t("RIPRODUZIONE"))
@@ -178,7 +179,7 @@ fun SettingsScreen(
                     }
                 },
             )
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Gap.section))
         }
     }
 }
@@ -209,7 +210,7 @@ private fun LanguageSelector(
             .clip(shape)
             .background(colors.card, shape)
             .border(1.dp, colors.line, shape)
-            .padding(4.dp),
+            .padding(Gap.xs),
     ) {
         options.forEach { lang ->
             val isSelected = lang == selected
@@ -244,9 +245,10 @@ private fun LanguageSelector(
 
 @Composable
 private fun Group(title: String) {
-    Spacer(Modifier.height(18.dp))
+    // Le righe portano già Gap.row sotto: insieme fanno lo stacco di sezione.
+    Spacer(Modifier.height(Gap.m))
     SectionHeader(title)
-    Spacer(Modifier.height(6.dp))
+    Spacer(Modifier.height(Gap.header))
     Hairline()
 }
 
@@ -264,17 +266,17 @@ private fun SettingRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = Gap.row, horizontal = Gap.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = colors.ink)
             Text(hint, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
         }
         if (trailing != null) {
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
             trailing()
         }
     }

@@ -34,6 +34,7 @@ import com.example.xaosmusicplayer.ui.components.Artwork
 import com.example.xaosmusicplayer.ui.components.PillButton
 import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.Xaos
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * I dispositivi, come su Spotify: cosa suona questo telefono, cosa suona il
@@ -64,8 +65,8 @@ fun DevicesSheet(
         containerColor = colors.surface,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gap.screen),
+            verticalArrangement = Arrangement.spacedBy(Gap.m),
         ) {
             Text(t("DISPOSITIVI"), style = MaterialTheme.typography.titleMedium, color = colors.ink)
 
@@ -90,7 +91,7 @@ fun DevicesSheet(
                     icon = true,
                 )
                 // Un PC che non considera suo questo telefono non si comanda da qui.
-                if (pc.canControl) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (pc.canControl) Row(horizontalArrangement = Arrangement.spacedBy(Gap.inline)) {
                     // "Ascolta qui" non serve se qui sta già suonando qualcosa;
                     // "Manda al PC" non serve se suona già solo il PC.
                     if (pc.hasTrack && pc.queue.isNotEmpty() && !phonePlaying) {
@@ -116,7 +117,7 @@ fun DevicesSheet(
                     PillButton(t("SFOGLIA LA LIBRERIA"), onClick = { onBrowse(p.id, p.name); onDismiss() }, icon = XaosIcons.Library)
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Gap.m))
         }
     }
 }
@@ -127,12 +128,12 @@ private fun DeviceLine(name: String, detail: String, live: Boolean, artwork: Uri
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(16.dp)) { AccentDot(size = 8.dp, color = if (live) colors.accent else colors.line) }
         Artwork(uri = artwork, modifier = Modifier.size(48.dp))
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon) {
                     Icon(XaosIcons.Computer, null, tint = colors.inkSecondary, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Gap.xs))
                 }
                 Text(name, style = MaterialTheme.typography.labelLarge, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

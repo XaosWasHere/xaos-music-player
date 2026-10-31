@@ -48,6 +48,7 @@ import com.example.xaosmusicplayer.ui.components.Hairline
 import com.example.xaosmusicplayer.ui.theme.Xaos
 import com.example.xaosmusicplayer.data.MusicRepository
 import com.example.xaosmusicplayer.i18n.t
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** Menu contestuale di un brano. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,7 +70,7 @@ fun SongOptionsSheet(
         containerColor = Xaos.colors.surface,
     ) {
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Column(modifier = Modifier.padding(horizontal = Gap.screen, vertical = Gap.m)) {
                 Text(
                     text = MusicRepository.displayName(song.title).uppercase(),
                     style = MaterialTheme.typography.titleMedium,
@@ -111,7 +112,7 @@ fun SongOptionsSheet(
             SheetAction(XaosIcons.Delete, t("ELIMINA"), tint = Xaos.colors.accentInk) {
                 onDelete(); onDismiss()
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
         }
     }
 }
@@ -133,7 +134,7 @@ fun AlbumOptionsSheet(
         containerColor = Xaos.colors.surface,
     ) {
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+            Column(modifier = Modifier.padding(horizontal = Gap.screen, vertical = Gap.m)) {
                 Text(
                     text = MusicRepository.displayName(album.title).uppercase(),
                     style = MaterialTheme.typography.titleMedium,
@@ -155,7 +156,7 @@ fun AlbumOptionsSheet(
             SheetAction(XaosIcons.Shuffle, t("RIPRODUZIONE CASUALE")) { onShuffle(); onDismiss() }
             SheetAction(XaosIcons.Queue, t("AGGIUNGI ALLA CODA")) { onAddToQueue(); onDismiss() }
             SheetAction(XaosIcons.Edit, t("MODIFICA")) { onEdit(); onDismiss() }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
         }
     }
 }
@@ -181,7 +182,7 @@ fun AddToPlaylistSheet(
                 text = t("AGGIUNGI A PLAYLIST"),
                 style = MaterialTheme.typography.titleMedium,
                 color = Xaos.colors.ink,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = Gap.screen, vertical = Gap.m),
             )
             Divider()
 
@@ -200,7 +201,7 @@ fun AddToPlaylistSheet(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
         }
     }
 
@@ -239,7 +240,7 @@ fun SleepTimerSheet(
                 text = t("SLEEP TIMER"),
                 style = MaterialTheme.typography.titleMedium,
                 color = Xaos.colors.ink,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = Gap.screen, vertical = Gap.m),
             )
 
             if (remainingMs != null) {
@@ -247,7 +248,7 @@ fun SleepTimerSheet(
                     text = t("ATTIVO · %s", formatDuration(remainingMs)),
                     style = MaterialTheme.typography.labelLarge,
                     color = Xaos.colors.accentInk,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = Gap.screen, vertical = Gap.xs),
                 )
             }
             Divider()
@@ -275,7 +276,7 @@ fun SleepTimerSheet(
                     onCancel(); onDismiss()
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
         }
     }
 }
@@ -308,11 +309,11 @@ fun PlayerOptionsSheet(
     ) {
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             Row(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = Gap.screen, vertical = Gap.m),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Artwork(uri = song.artworkUri, cornerRadius = 10, modifier = Modifier.size(48.dp))
-                Spacer(Modifier.size(14.dp))
+                Spacer(Modifier.size(Gap.m))
                 Column {
                     Text(
                         text = MusicRepository.displayName(song.title).uppercase(),
@@ -334,14 +335,14 @@ fun PlayerOptionsSheet(
 
             SectionHeader(
                 text = t("SFONDO"),
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = Gap.screen, end = Gap.screen, top = Gap.m, bottom = Gap.header),
             )
             GlowModeSelector(
                 selected = glowMode,
                 onSelect = onSetGlowMode,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = Gap.screen),
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Gap.m))
             Divider()
 
             SheetAction(XaosIcons.PlaylistAdd, t("AGGIUNGI A PLAYLIST")) {
@@ -365,7 +366,7 @@ fun PlayerOptionsSheet(
             SheetAction(XaosIcons.Equalizer, t("EQUALIZZATORE")) {
                 onDismiss(); onOpenEqualizer()
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
         }
     }
 }
@@ -385,7 +386,7 @@ private fun GlowModeSelector(
             .clip(shape)
             .background(colors.card, shape)
             .border(1.dp, colors.line, shape)
-            .padding(4.dp),
+            .padding(Gap.xs),
     ) {
         GlowMode.entries.forEach { mode ->
             val isSelected = mode == selected
@@ -455,7 +456,7 @@ private fun SheetAction(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = Gap.screen, vertical = Gap.row),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -464,8 +465,8 @@ private fun SheetAction(
             tint = tint,
             modifier = Modifier.size(20.dp),
         )
-        Spacer(Modifier.size(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Spacer(Modifier.size(Gap.m))
+        Column(verticalArrangement = Arrangement.spacedBy(Gap.xxs)) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleMedium,
@@ -484,5 +485,5 @@ private fun SheetAction(
 
 @Composable
 private fun Divider() {
-    Hairline(Modifier.padding(horizontal = 20.dp))
+    Hairline(Modifier.padding(horizontal = Gap.screen))
 }

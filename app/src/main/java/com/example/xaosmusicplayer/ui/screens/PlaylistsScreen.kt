@@ -37,6 +37,7 @@ import com.example.xaosmusicplayer.ui.theme.Xaos
 import java.io.File
 import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.i18n.tc
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** La copertina di una playlist: quella scelta, altrimenti quella del primo brano. */
 fun Playlist.coverUri(firstSongArtwork: Uri?): Uri? =
@@ -67,7 +68,7 @@ fun PlaylistsScreen(
             .statusBarsPadding(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Gap.screen, end = Gap.screen, top = Gap.m, bottom = Gap.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -82,7 +83,7 @@ fun PlaylistsScreen(
                 onClick = { showCreateDialog = true },
                 filled = true,
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.inline))
             CircleIconButton(
                 icon = XaosIcons.Settings,
                 contentDescription = t("Impostazioni"),
@@ -92,9 +93,9 @@ fun PlaylistsScreen(
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, top = Gap.s, bottom = Gap.section),
+            horizontalArrangement = Arrangement.spacedBy(Gap.item),
+            verticalArrangement = Arrangement.spacedBy(Gap.item),
         ) {
             item(key = "favorites") {
                 AlbumCell(
@@ -119,7 +120,7 @@ fun PlaylistsScreen(
                         t("Crea una playlist con il + in alto, o dal menu di un brano."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Xaos.colors.inkSecondary,
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier.padding(top = Gap.m),
                     )
                 }
             }
@@ -193,7 +194,7 @@ fun PlaylistInfoDialog(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
         title = { Text(t("MODIFICA PLAYLIST"), style = MaterialTheme.typography.titleLarge, color = Xaos.colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -212,7 +213,7 @@ fun PlaylistInfoDialog(
                     textStyle = MaterialTheme.typography.bodyLarge,
                     colors = fieldColors,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.inline)) {
                     TextButton(onClick = onPickCover) {
                         Text(t("SCEGLI COPERTINA"), style = MaterialTheme.typography.labelLarge, color = Xaos.colors.ink)
                     }

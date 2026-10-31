@@ -45,6 +45,7 @@ import com.example.xaosmusicplayer.ui.components.CircleIconButton
 import com.example.xaosmusicplayer.ui.components.Hairline
 import com.example.xaosmusicplayer.ui.components.PillButton
 import com.example.xaosmusicplayer.ui.theme.Xaos
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 @Composable
 fun EqualizerScreen(
@@ -80,10 +81,10 @@ fun EqualizerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Gap.screen),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = Gap.row),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -114,7 +115,7 @@ fun EqualizerScreen(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Gap.section))
 
             BandSliders(
                 frequencies = controller.bandFrequencies,
@@ -125,7 +126,7 @@ fun EqualizerScreen(
                 onBandChange = onBandChange,
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(Gap.section))
 
             PreampSlider(valueDb = preampDb, enabled = enabled, onChange = onPreampChange)
 
@@ -146,7 +147,7 @@ fun EqualizerScreen(
                 onChange = onVirtualizerChange,
             )
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Gap.section))
         }
     }
 }
@@ -255,7 +256,7 @@ private fun BandSliders(
  */
 @Composable
 private fun PreampSlider(valueDb: Int, enabled: Boolean, onChange: (Int) -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = Gap.s)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = t("PREAMP"),
@@ -297,7 +298,7 @@ private fun EffectSlider(
     enabled: Boolean,
     onChange: (Int) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = Gap.s)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = label,
@@ -336,7 +337,7 @@ private fun EffectSlider(
 @Composable
 private fun UnavailableNotice() {
     Box(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(Gap.xxl),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -357,7 +358,8 @@ fun ScreenHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            // A destra meno margine: l'azione in coda porta già il suo respiro interno.
+            .padding(start = Gap.screen, end = Gap.s, top = Gap.s, bottom = Gap.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleIconButton(
@@ -365,7 +367,7 @@ fun ScreenHeader(
             contentDescription = t("Indietro"),
             onClick = onBack,
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Gap.m))
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,

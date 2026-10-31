@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.example.xaosmusicplayer.data.MusicRepository
 import com.example.xaosmusicplayer.i18n.t
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** Come l'album va salvato: i dati comuni più l'ordine deciso dall'utente. */
 data class AlbumEdit(
@@ -159,9 +160,9 @@ fun EditAlbumScreen(
                 .fillMaxSize()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Gap.screen),
         ) {
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Gap.section))
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -181,7 +182,7 @@ fun EditAlbumScreen(
                             )
                         },
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Gap.s))
                 Text(
                     text = t("TOCCA PER CAMBIARE COPERTINA"),
                     style = MaterialTheme.typography.labelMedium,
@@ -189,7 +190,7 @@ fun EditAlbumScreen(
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(Gap.section))
 
             LabeledTextField(label = t("TITOLO"), value = title, onValueChange = { title = it })
             AlbumSuggestingField(
@@ -205,18 +206,18 @@ fun EditAlbumScreen(
                 onValueChange = { genre = it },
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
             Text(
                 text = t("ORDINE DELLE TRACCE"),
                 style = MaterialTheme.typography.labelMedium,
                 color = Xaos.colors.inkSecondary,
-                modifier = Modifier.padding(bottom = 10.dp),
+                modifier = Modifier.padding(bottom = Gap.header),
             )
 
             ReorderableTracks(ordered)
 
             if (hasEdits) {
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(Gap.l))
                 TextButton(onClick = onReset) {
                     Text(
                         text = t("RIPRISTINA DATI ORIGINALI"),
@@ -226,7 +227,7 @@ fun EditAlbumScreen(
                 }
             }
 
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(Gap.section))
         }
     }
 }
@@ -265,7 +266,7 @@ private fun ReorderableTracks(ordered: SnapshotStateList<Song>) {
                     text = (index + 1).toString().padStart(2, '0'),
                     style = MaterialTheme.typography.titleMedium,
                     color = Xaos.colors.accentInk,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Gap.m),
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -289,7 +290,7 @@ private fun ReorderableTracks(ordered: SnapshotStateList<Song>) {
                     contentDescription = t("Trascina per riordinare"),
                     tint = Xaos.colors.inkSecondary,
                     modifier = Modifier
-                        .padding(horizontal = 12.dp)
+                        .padding(horizontal = Gap.m)
                         .size(24.dp)
                         .pointerInput(ordered.size) {
                             detectDragGestures(
@@ -350,8 +351,9 @@ private fun AlbumSuggestingField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(top = 2.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    // Senza proposte i campi stanno alla stessa distanza di quelli del brano.
+                    .padding(bottom = Gap.m),
+                horizontalArrangement = Arrangement.spacedBy(Gap.inline),
             ) {
                 matches.forEach { suggestion ->
                     Text(
@@ -370,8 +372,6 @@ private fun AlbumSuggestingField(
                     )
                 }
             }
-        } else {
-            Spacer(Modifier.height(8.dp))
         }
     }
 }

@@ -55,6 +55,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import xaos.desktop.i18n.t
 import xaos.desktop.i18n.tc
 import xaos.desktop.theme.DotText
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import xaos.desktop.theme.appBackground
 
@@ -453,7 +454,7 @@ private fun Sidebar(
         Modifier
             .fillMaxSize()
             .background(colors.sidebar)
-            .padding(horizontal = 16.dp, vertical = if (compact) 14.dp else 20.dp),
+            .padding(horizontal = Gap.l, vertical = if (compact) Gap.m else Gap.l),
     ) {
         // Il logo porta al progetto su GitHub; se c'è una versione più nuova il
         // pallino pulsa e il clic apre direttamente la sua pagina.
@@ -473,11 +474,11 @@ private fun Sidebar(
                     pitch = 4.dp,
                     modifier = Modifier.onGloballyPositioned { coordinates -> IntroTargets.logo = coordinates.boundsInWindow() },
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Gap.s))
                 if (update != null) PulsingDot(Modifier.padding(bottom = 2.dp))
                 else AccentDot(size = 7.dp, modifier = Modifier.padding(bottom = 2.dp))
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Gap.s))
             Text(
                 if (update != null) t("NUOVA VERSIONE %s · SCARICALA", update.version) else t("MUSIC PLAYER · DESKTOP"),
                 style = MaterialTheme.typography.labelSmall,
@@ -485,7 +486,7 @@ private fun Sidebar(
             )
         }
 
-        Spacer(Modifier.height(if (compact) 16.dp else 28.dp))
+        Spacer(Modifier.height(if (compact) Gap.l else Gap.xl))
 
         MainSections.forEach { entry ->
             NavItem(
@@ -495,14 +496,14 @@ private fun Sidebar(
                 onClick = { onSelect(entry) },
                 compact = compact,
             )
-            Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
+            Spacer(Modifier.height(if (compact) Gap.xxs else Gap.xs))
         }
 
         Spacer(Modifier.weight(1f))
 
         if (!compact) {
             PhoneStatusCard(phoneState, onClick = { onSelect(Section.PHONE) })
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
         }
 
         NavItem(
@@ -520,7 +521,7 @@ private fun Sidebar(
             },
             style = MaterialTheme.typography.labelSmall,
             color = colors.inkTertiary,
-            modifier = Modifier.padding(start = 12.dp, top = 6.dp),
+            modifier = Modifier.padding(start = Gap.rowH, top = Gap.xs),
         )
     }
     }
@@ -558,11 +559,11 @@ private fun NavItem(section: Section, selected: Boolean, badge: Boolean, onClick
             .clip(RoundedCornerShape(12.dp))
             .hoverRow(selected)
             .pressable(onClick)
-            .padding(horizontal = 12.dp, vertical = if (compact) 7.dp else 10.dp),
+            .padding(horizontal = Gap.rowH, vertical = if (compact) Gap.s else Gap.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(section.icon, null, tint = tint, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Text(section.label, style = MaterialTheme.typography.labelLarge, color = tint, modifier = Modifier.weight(1f))
         if (selected) AccentDot(size = 6.dp)
         else if (badge) AccentDot(size = 6.dp, color = colors.inkSecondary)
@@ -583,11 +584,11 @@ private fun PhoneStatusCard(state: PhoneState, onClick: () -> Unit) {
             .fillMaxWidth()
             .nothingCard(RoundedCornerShape(14.dp))
             .pressable(onClick)
-            .padding(12.dp),
+            .padding(Gap.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(XaosIcons.Phone, null, tint = if (live) colors.ink else colors.inkTertiary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Gap.icon))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, maxLines = 1)
@@ -605,12 +606,12 @@ private fun TopBar(
 ) {
     val colors = Xaos.colors
     Row(
-        Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().padding(start = Gap.screen, end = Gap.screen, top = Gap.l, bottom = Gap.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (canGoBack) {
             CircleIconButton(XaosIcons.Back, t("Indietro"), onBack)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
         }
         val shape = RoundedCornerShape(50)
         Row(
@@ -619,11 +620,11 @@ private fun TopBar(
                 .clip(shape)
                 .background(colors.card, shape)
                 .border(1.dp, if (query.isNotEmpty()) colors.accent else colors.line, shape)
-                .padding(horizontal = 14.dp, vertical = 9.dp),
+                .padding(horizontal = Gap.l, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(XaosIcons.Search, null, tint = colors.inkSecondary, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.s))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(t("Cerca brani, album, artisti"), style = MaterialTheme.typography.bodyMedium, color = colors.inkTertiary)
@@ -650,9 +651,18 @@ private fun TopBar(
     }
 }
 
-/** Titolo di schermata: la parola in matrice di punti e una riga tecnica sotto. */
+/**
+ * Titolo di schermata: la parola in matrice di punti e una riga tecnica sotto.
+ * I lati li dà il margine della schermata che lo contiene; [bottom] è lo spazio
+ * fino al contenuto (in una griglia va tolto lo spazio fra le righe, che si somma).
+ */
 @Composable
-fun ScreenTitle(title: String, caption: String? = null, trailing: @Composable (() -> Unit)? = null) {
+fun ScreenTitle(
+    title: String,
+    caption: String? = null,
+    bottom: androidx.compose.ui.unit.Dp = Gap.section,
+    trailing: @Composable (() -> Unit)? = null,
+) {
     val colors = Xaos.colors
     // Con poco spazio i comandi a destra scendono sotto il titolo invece di schiacciarlo.
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -660,22 +670,22 @@ fun ScreenTitle(title: String, caption: String? = null, trailing: @Composable ((
         val heading = @Composable {
             DotText(title, color = colors.ink, pitch = 5.dp)
             if (caption != null) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Gap.m))
                 Text(caption, style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
             }
         }
         if (stacked) {
-            Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 12.dp, bottom = 18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(top = Gap.m, bottom = bottom)) {
                 heading()
                 if (trailing != null) {
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(Gap.m))
                     trailing()
                 }
             }
         } else Row(
-            Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 12.dp, bottom = 18.dp),
+            Modifier.fillMaxWidth().padding(top = Gap.m, bottom = bottom),
             verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(Gap.l),
         ) {
             Column(Modifier.weight(1f)) { heading() }
             trailing?.invoke()
@@ -687,7 +697,7 @@ fun ScreenTitle(title: String, caption: String? = null, trailing: @Composable ((
 fun EmptyMessage(title: String, body: String? = null) {
     val colors = Xaos.colors
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Gap.s)) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
             if (body != null) Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.inkTertiary)
         }

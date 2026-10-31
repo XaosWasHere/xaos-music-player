@@ -43,6 +43,7 @@ import xaos.desktop.theme.DarkPalette
 import xaos.desktop.theme.LightPalette
 import xaos.desktop.theme.XTheme
 import xaos.desktop.theme.XThemeFile
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import xaos.desktop.theme.customized
 import java.awt.datatransfer.DataFlavor
@@ -137,7 +138,7 @@ fun ThemeDropZone(settings: Settings, content: @Composable () -> Unit) {
                 modifier = Modifier
                     .padding(bottom = 120.dp)
                     .background(colors.accent, RoundedCornerShape(50))
-                    .padding(horizontal = 22.dp, vertical = 12.dp),
+                    .padding(horizontal = Gap.xl, vertical = Gap.m),
             )
         }
     }
@@ -154,14 +155,14 @@ private fun DropOverlay(dragging: Dragging?, settings: Settings) {
     val colors = Xaos.colors
     val theme = (dragging as? Dragging.Theme)?.file
     Box(
-        Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.9f)).padding(28.dp),
+        Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.9f)).padding(Gap.xl),
         contentAlignment = Alignment.Center,
     ) {
         // Il bordo dell'area di rilascio, su tutta la finestra.
         Box(
             Modifier.fillMaxSize().border(BorderStroke(2.dp, if (theme != null) colors.accent else colors.line), RoundedCornerShape(24.dp)),
         )
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Gap.l)) {
             if (theme != null) {
                 BigThemePreview(theme, settings.data.value.dark)
                 xaos.desktop.theme.DotText(xaos.desktop.i18n.tDot("NUOVO TEMA"), color = colors.accentInk, pitch = 4.dp)

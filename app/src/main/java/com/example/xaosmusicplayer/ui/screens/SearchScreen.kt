@@ -59,6 +59,7 @@ import com.example.xaosmusicplayer.ui.theme.Xaos
 import com.example.xaosmusicplayer.data.MusicRepository
 import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.i18n.tDot
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Ricerca unica su libreria e rete.
@@ -112,7 +113,7 @@ fun SearchScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = PaddingValues(bottom = Gap.section),
         ) {
             if (query.isBlank()) {
                 item { Hint() }
@@ -154,7 +155,8 @@ fun SearchScreen(
                 }
             }
 
-            item { Spacer(Modifier.height(20.dp)) }
+            // Con il margine sopra l'etichetta fa lo stacco di una sezione intera.
+            item { Spacer(Modifier.height(Gap.s)) }
             item { SectionLabel(t("ONLINE")) }
 
             when (onlineState) {
@@ -210,7 +212,7 @@ private fun SearchField(
         onValueChange = onQueryChange,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Gap.screen, vertical = Gap.s),
         placeholder = {
             Text(
                 text = t("Brani, album, artisti..."),
@@ -260,8 +262,8 @@ private fun ArtistResultRow(artist: Artist, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+            .padding(horizontal = Gap.screen, vertical = Gap.row),
+        verticalArrangement = Arrangement.spacedBy(Gap.xxs),
     ) {
         Text(
             text = MusicRepository.displayName(artist.name).uppercase(),
@@ -284,13 +286,13 @@ private fun AlbumResultRow(album: Album, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Gap.screen, vertical = Gap.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(uri = album.artworkUri, modifier = Modifier.size(52.dp))
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = Gap.m),
+            verticalArrangement = Arrangement.spacedBy(Gap.xxs),
         ) {
             Text(
                 text = MusicRepository.displayName(album.title).uppercase(),
@@ -311,7 +313,7 @@ private fun AlbumResultRow(album: Album, onClick: () -> Unit) {
             text = "${album.songCount}",
             style = MaterialTheme.typography.labelMedium,
             color = Xaos.colors.inkSecondary,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.padding(end = Gap.m),
         )
     }
 }
@@ -320,7 +322,7 @@ private fun AlbumResultRow(album: Album, onClick: () -> Unit) {
 private fun SectionLabel(text: String) {
     SectionHeader(
         text = text,
-        modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+        modifier = Modifier.padding(start = Gap.screen, end = Gap.screen, top = Gap.l, bottom = Gap.header),
     )
 }
 
@@ -329,10 +331,10 @@ private fun OnlineTrigger(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = Gap.screen, vertical = Gap.xs)
             .nothingCard()
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
+            .padding(Gap.card),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -348,8 +350,8 @@ private fun OnlineTrigger(onClick: () -> Unit) {
                 modifier = Modifier.size(18.dp),
             )
         }
-        Spacer(Modifier.size(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Spacer(Modifier.size(Gap.m))
+        Column(verticalArrangement = Arrangement.spacedBy(Gap.xxs)) {
             Text(
                 text = t("CERCA IN RETE"),
                 style = MaterialTheme.typography.titleMedium,
@@ -367,11 +369,11 @@ private fun OnlineTrigger(onClick: () -> Unit) {
 @Composable
 private fun OnlineBusy(label: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Gap.screen, vertical = Gap.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DotSpinner(size = 22.dp)
-        Spacer(Modifier.size(14.dp))
+        Spacer(Modifier.size(Gap.m))
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
@@ -383,8 +385,8 @@ private fun OnlineBusy(label: String) {
 @Composable
 private fun OnlineFailure(message: String, onRetry: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Gap.screen, vertical = Gap.row),
+        verticalArrangement = Arrangement.spacedBy(Gap.s),
     ) {
         Text(
             text = message,
@@ -407,14 +409,14 @@ private fun OnlineRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = downloadState == null, onClick = onDownload)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Gap.screen, vertical = Gap.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Artwork(uri = track.thumbnailUrl?.toUri(), modifier = Modifier.size(52.dp))
 
             Column(
-                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.weight(1f).padding(horizontal = Gap.m),
+                verticalArrangement = Arrangement.spacedBy(Gap.xxs),
             ) {
                 Text(
                     text = OnlineTrack.displayName(track.title).uppercase(),
@@ -437,7 +439,7 @@ private fun OnlineRow(
                     text = formatDuration(track.durationMs),
                     style = MaterialTheme.typography.labelMedium,
                     color = Xaos.colors.inkSecondary,
-                    modifier = Modifier.padding(end = 8.dp),
+                    modifier = Modifier.padding(end = Gap.s),
                 )
             }
 
@@ -450,7 +452,7 @@ private fun OnlineRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Gap.screen),
             )
         }
 
@@ -461,7 +463,7 @@ private fun OnlineRow(
                 text = failed.message,
                 style = MaterialTheme.typography.labelMedium,
                 color = Xaos.colors.accentInk,
-                modifier = Modifier.padding(start = 80.dp, end = 16.dp, bottom = 10.dp),
+                modifier = Modifier.padding(start = Gap.screen + 52.dp + Gap.m, end = Gap.screen, bottom = Gap.s),
             )
         }
     }
@@ -517,8 +519,8 @@ private fun DownloadControl(
 @Composable
 private fun Hint() {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Gap.xxl, vertical = Gap.empty),
+        verticalArrangement = Arrangement.spacedBy(Gap.s),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(

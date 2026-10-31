@@ -56,6 +56,7 @@ import com.example.xaosmusicplayer.i18n.I18n
 import com.example.xaosmusicplayer.i18n.Language
 import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.i18n.tDot
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Schermata iniziale: da dove riprendere, com'è andato il mese, e due playlist
@@ -86,7 +87,7 @@ fun HomeScreen(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(bottom = Gap.section),
     ) {
         item {
             ScreenTitle(
@@ -106,21 +107,21 @@ fun HomeScreen(
             item { HomeSection(t("RIPRENDI DA QUI"), recentAlbums.size) }
             item {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = Gap.screen),
+                    horizontalArrangement = Arrangement.spacedBy(Gap.item),
                 ) {
                     items(recentAlbums, key = { it.album.id }) { entry ->
                         RecentCard(entry) { onOpenAlbum(entry.album.id, entry.album.title) }
                     }
                 }
             }
-            item { Spacer(Modifier.height(28.dp)) }
+            item { Spacer(Modifier.height(Gap.section)) }
         }
 
         if (!recap.isEmpty) {
             item { HomeSection(t("QUESTO MESE")) }
             item { RecapCard(recap) }
-            item { Spacer(Modifier.height(28.dp)) }
+            item { Spacer(Modifier.height(Gap.section)) }
         }
 
         if (!yearRecap.isEmpty) {
@@ -138,7 +139,7 @@ fun HomeScreen(
                 )
             }
             item { YearStatsCard(yearRecap) }
-            item { Spacer(Modifier.height(10.dp)) }
+            item { Spacer(Modifier.height(Gap.item)) }
 
             yearRecap.topSong?.let { top ->
                 item {
@@ -151,7 +152,7 @@ fun HomeScreen(
                         onClick = { onPlaySong(top.song) },
                     )
                 }
-                item { Spacer(Modifier.height(10.dp)) }
+                item { Spacer(Modifier.height(Gap.item)) }
             }
 
             yearRecap.topAlbum?.let { top ->
@@ -165,7 +166,7 @@ fun HomeScreen(
                         onClick = { onOpenAlbum(top.album.id, top.album.title) },
                     )
                 }
-                item { Spacer(Modifier.height(24.dp)) }
+                item { Spacer(Modifier.height(Gap.section)) }
             }
 
             if (yearRecap.topSongs.size > 1) {
@@ -183,7 +184,7 @@ fun HomeScreen(
                         }
                     }
                 }
-                item { Spacer(Modifier.height(20.dp)) }
+                item { Spacer(Modifier.height(Gap.section)) }
             }
 
             if (yearRecap.topArtists.size > 1) {
@@ -201,7 +202,7 @@ fun HomeScreen(
                         }
                     }
                 }
-                item { Spacer(Modifier.height(20.dp)) }
+                item { Spacer(Modifier.height(Gap.section)) }
             }
 
             // I generi arrivano dai tag dei file: su molte librerie mancano del
@@ -209,10 +210,8 @@ fun HomeScreen(
             if (yearRecap.topGenres.isNotEmpty()) {
                 item { SubTitle(t("GENERI"), yearRecap.topGenres.size) }
                 item { GenreChips(yearRecap.topGenres) }
-                item { Spacer(Modifier.height(20.dp)) }
+                item { Spacer(Modifier.height(Gap.section)) }
             }
-
-            item { Spacer(Modifier.height(8.dp)) }
         }
 
         // La cronologia: per ricordarsi cosa si è ascoltato.
@@ -232,7 +231,7 @@ fun HomeScreen(
                     }
                 }
             }
-            item { Spacer(Modifier.height(24.dp)) }
+            item { Spacer(Modifier.height(Gap.section)) }
         }
 
         if (mostPlayed.isNotEmpty()) {
@@ -245,7 +244,7 @@ fun HomeScreen(
                     onOpen = onOpenMostPlayed,
                 )
             }
-            item { Spacer(Modifier.height(24.dp)) }
+            item { Spacer(Modifier.height(Gap.section)) }
         }
 
         if (leastPlayed.isNotEmpty()) {
@@ -282,7 +281,7 @@ fun ScreenTitle(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 18.dp),
+            .padding(start = Gap.screen, end = Gap.screen, top = Gap.m, bottom = Gap.l),
         verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -292,7 +291,7 @@ fun ScreenTitle(
                 color = colors.ink,
             )
             if (caption != null) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Gap.xs))
                 Text(
                     text = caption,
                     style = MaterialTheme.typography.labelMedium,
@@ -301,7 +300,7 @@ fun ScreenTitle(
             }
         }
         if (trailing != null) {
-            Box(modifier = Modifier.padding(top = 4.dp)) { trailing() }
+            Box(modifier = Modifier.padding(top = Gap.xs)) { trailing() }
         }
     }
 }
@@ -331,7 +330,7 @@ private fun HomeSection(
         count = count,
         trailing = trailing,
         modifier = Modifier
-            .padding(start = 20.dp, end = 16.dp, bottom = 12.dp)
+            .padding(start = Gap.screen, end = Gap.screen, bottom = Gap.header)
             .height(34.dp),
     )
 }
@@ -340,8 +339,8 @@ private fun HomeSection(
 private fun SubTitle(text: String, count: Int) {
     val colors = Xaos.colors
     Row(
-        modifier = Modifier.padding(start = 20.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(start = Gap.screen, bottom = Gap.header),
+        horizontalArrangement = Arrangement.spacedBy(Gap.inline),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
         Text(text = "[$count]", style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
@@ -353,9 +352,9 @@ private fun YearStatsCard(recap: YearlyRecap) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Gap.screen)
             .nothingCard()
-            .padding(18.dp),
+            .padding(Gap.card),
     ) {
         Stat(value = recap.minutesListened.toString(), label = t("MINUTI"))
         Stat(value = recap.playCount.toString(), label = t("ASCOLTI"))
@@ -377,16 +376,17 @@ private fun HighlightCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Gap.screen)
             .nothingCard()
             .clickable(onClick = onClick)
-            .padding(10.dp),
+            // Raggio della card meno quello della copertina: angoli concentrici.
+            .padding(Gap.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(uri = artworkUri, cornerRadius = 12, modifier = Modifier.size(76.dp))
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = Gap.m),
+            verticalArrangement = Arrangement.spacedBy(Gap.xs),
         ) {
             Tag(label)
             Text(
@@ -406,7 +406,7 @@ private fun HighlightCard(
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(end = 6.dp),
+            modifier = Modifier.padding(end = Gap.xs),
         ) {
             Text(
                 text = plays.toString(),
@@ -428,7 +428,7 @@ private fun RankedList(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Gap.screen)
             .nothingCard(),
     ) {
         content()
@@ -439,15 +439,15 @@ private fun RankedList(content: @Composable () -> Unit) {
 @Composable
 private fun HistoryRow(first: Boolean, title: String, subtitle: String, ago: String, onClick: () -> Unit) {
     val colors = Xaos.colors
-    if (!first) Hairline(Modifier.padding(horizontal = 14.dp))
+    if (!first) Hairline(Modifier.padding(horizontal = Gap.card))
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = Gap.card, vertical = Gap.row),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f).padding(end = Gap.m), verticalArrangement = Arrangement.spacedBy(Gap.xxs)) {
             Text(title.uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -481,12 +481,12 @@ private fun RankedRow(
     onClick: () -> Unit,
 ) {
     val colors = Xaos.colors
-    if (position > 1) Hairline(Modifier.padding(horizontal = 14.dp))
+    if (position > 1) Hairline(Modifier.padding(horizontal = Gap.card))
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = Gap.card, vertical = Gap.row),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -499,8 +499,8 @@ private fun RankedRow(
             modifier = Modifier.width(34.dp),
         )
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = Gap.m),
+            verticalArrangement = Arrangement.spacedBy(Gap.xxs),
         ) {
             Text(
                 text = title.uppercase(),
@@ -534,8 +534,8 @@ private fun GenreChips(genres: List<RankedName>) {
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = Gap.screen),
+        horizontalArrangement = Arrangement.spacedBy(Gap.inline),
     ) {
         genres.forEachIndexed { index, genre ->
             val shape = RoundedCornerShape(50)
@@ -545,7 +545,7 @@ private fun GenreChips(genres: List<RankedName>) {
                     .background(colors.card, shape)
                     .border(1.dp, colors.line, shape)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Gap.inline),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (index == 0) AccentDot(size = 5.dp)
@@ -573,22 +573,22 @@ private fun RecentCard(entry: RecentEntry, onClick: () -> Unit) {
             .width(150.dp)
             .nothingCard()
             .clickable(onClick = onClick)
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(Gap.tile),
+        verticalArrangement = Arrangement.spacedBy(Gap.xxs),
     ) {
         Artwork(
             uri = entry.album.artworkUri,
             cornerRadius = 14,
             modifier = Modifier.size(138.dp),
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Gap.xs))
         Text(
             text = MusicRepository.displayName(entry.album.title).uppercase(),
             style = MaterialTheme.typography.titleMedium,
             color = colors.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = Gap.tile),
         )
         Text(
             text = MusicRepository.displayName(entry.album.artist),
@@ -596,7 +596,7 @@ private fun RecentCard(entry: RecentEntry, onClick: () -> Unit) {
             color = colors.inkSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = Gap.tile, end = Gap.tile, bottom = Gap.tile),
         )
     }
 }
@@ -607,10 +607,10 @@ private fun RecapCard(recap: MonthlyRecap) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Gap.screen)
             .nothingCard()
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(Gap.card),
+        verticalArrangement = Arrangement.spacedBy(Gap.card),
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Stat(value = recap.minutesListened.toString(), label = t("MINUTI"))
@@ -623,7 +623,7 @@ private fun RecapCard(recap: MonthlyRecap) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(Gap.xs),
                 ) {
                     Text(
                         text = t("ARTISTA DEL MESE"),
@@ -654,7 +654,7 @@ private fun RowScope.Stat(value: String, label: String) {
     val colors = Xaos.colors
     Column(
         modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Gap.xs),
     ) {
         Text(
             text = value,
@@ -684,10 +684,10 @@ private fun AutoPlaylistCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Gap.screen)
             .nothingCard()
             .clickable(onClick = onOpen)
-            .padding(10.dp),
+            .padding(Gap.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(
@@ -696,8 +696,8 @@ private fun AutoPlaylistCard(
             modifier = Modifier.size(64.dp),
         )
         Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = Gap.m),
+            verticalArrangement = Arrangement.spacedBy(Gap.xxs),
         ) {
             Text(
                 text = if (songs.size == 1) t("1 BRANO") else t("%d BRANI", songs.size),
@@ -714,7 +714,7 @@ private fun AutoPlaylistCard(
         }
         Box(
             modifier = Modifier
-                .padding(end = 4.dp)
+                .padding(end = Gap.xs)
                 .size(46.dp)
                 .clip(CircleShape)
                 .background(colors.accent, CircleShape)
@@ -735,8 +735,8 @@ private fun AutoPlaylistCard(
 private fun EmptyHome() {
     val colors = Xaos.colors
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Gap.xxl, vertical = Gap.empty),
+        verticalArrangement = Arrangement.spacedBy(Gap.s),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(

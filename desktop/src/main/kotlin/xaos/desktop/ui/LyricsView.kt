@@ -47,6 +47,7 @@ import xaos.desktop.library.Lyrics
 import xaos.desktop.library.TagEditor
 import xaos.desktop.library.Track
 import xaos.desktop.player.Player
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 
 /** Cosa sappiamo del testo del brano: "non ancora letto" e "non c'è" sono diversi. */
@@ -93,7 +94,7 @@ fun LyricsView(
     when (val l = load) {
         LyricsLoad.Loading -> Box(modifier, contentAlignment = Alignment.Center) { DotSpinner(size = 20.dp) }
         LyricsLoad.Missing -> Box(modifier, contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 Text(if (track == null) t("NIENTE IN RIPRODUZIONE") else t("NESSUN TESTO"), style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
                 if (track != null && onEdit != null) {
                     Text(
@@ -137,8 +138,8 @@ fun LyricsView(
             LazyColumn(
                 modifier,
                 state = list,
-                contentPadding = PaddingValues(top = if (compact) 6.dp else 12.dp, bottom = if (large) 160.dp else if (compact) 60.dp else 80.dp),
-                verticalArrangement = Arrangement.spacedBy(if (large) 14.dp else if (compact) 4.dp else 8.dp),
+                contentPadding = PaddingValues(top = if (compact) Gap.s else Gap.m, bottom = if (large) 160.dp else if (compact) 60.dp else 80.dp),
+                verticalArrangement = Arrangement.spacedBy(if (large) Gap.m else if (compact) Gap.xs else Gap.s),
             ) {
                 if (!lyrics.synced) {
                     item {
@@ -182,12 +183,12 @@ private fun LyricRow(text: String, style: TextStyle, state: LineState, onClick: 
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .then(if (onClick != null) Modifier.pressable(onClick) else Modifier)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = Gap.s, vertical = Gap.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state == LineState.CURRENT) {
             AccentDot(size = 6.dp)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(Gap.s))
         }
         Text(
             text,
@@ -208,10 +209,10 @@ fun LyricsSidePanel(player: Player, width: Dp, onClose: () -> Unit, onEdit: (Tra
     val track = rememberShownPlayback(player).track
     Row(Modifier.width(width).fillMaxHeight()) {
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))
-        Column(Modifier.fillMaxSize().background(colors.sidebar).padding(start = 20.dp, end = 16.dp, top = 18.dp)) {
+        Column(Modifier.fillMaxSize().background(colors.sidebar).padding(start = Gap.l, end = Gap.l, top = Gap.l)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AccentDot(size = 6.dp)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Gap.s))
                 Text(t("TESTO"), style = MaterialTheme.typography.labelLarge, color = colors.ink, modifier = Modifier.weight(1f))
                 track?.let { tr ->
                     CircleIconButton(XaosIcons.Edit, t("Modifica il testo"), { onEdit(tr) }, size = 30.dp, outlined = false)
@@ -219,11 +220,11 @@ fun LyricsSidePanel(player: Player, width: Dp, onClose: () -> Unit, onEdit: (Tra
                 CircleIconButton(XaosIcons.Close, t("Chiudi"), onClose, size = 30.dp, outlined = false)
             }
             track?.let { t ->
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Gap.s))
                 Text(t.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(xaos.desktop.library.displayName(t.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Gap.m))
             Hairline()
             LyricsView(player, track, Modifier.fillMaxSize(), onEdit = onEdit)
         }
@@ -275,7 +276,7 @@ fun MiniLyrics(player: Player, track: Track?, modifier: Modifier = Modifier) {
                 label = "mini-lyrics",
             ) { i ->
                 Column(
-                    Modifier.fillMaxSize().padding(horizontal = 4.dp),
+                    Modifier.fillMaxSize().padding(horizontal = Gap.xs),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -284,7 +285,7 @@ fun MiniLyrics(player: Player, track: Track?, modifier: Modifier = Modifier) {
                     val current = lyrics.lines.getOrNull(i)?.text?.ifBlank { "♪" } ?: "♪"
                     val next = lyrics.lines.getOrNull(i + 1)?.text
                     MiniLine(previous, MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp), colors.inkTertiary)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Gap.s))
                     MiniLine(
                         current,
                         MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
@@ -292,7 +293,7 @@ fun MiniLyrics(player: Player, track: Track?, modifier: Modifier = Modifier) {
                         maxLines = 4,
                         minFontSize = 11.sp,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Gap.s))
                     MiniLine(next, MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp), colors.inkTertiary)
                 }
             }

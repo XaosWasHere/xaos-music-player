@@ -29,6 +29,7 @@ import com.example.xaosmusicplayer.data.Song
 import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.Xaos
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Barra persistente in fondo alla libreria. Compare solo quando c'è un brano
@@ -65,7 +66,7 @@ fun MiniPlayer(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .padding(horizontal = Gap.screen, vertical = Gap.xs)
                     .nothingCard(),
             ) {
                 SwipeableSong(
@@ -78,7 +79,7 @@ fun MiniPlayer(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable(onClick = onClick)
-                            .padding(start = 10.dp, end = 6.dp, top = 10.dp, bottom = 4.dp),
+                            .padding(start = Gap.s, end = Gap.xs, top = Gap.s, bottom = Gap.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Artwork(
@@ -88,8 +89,8 @@ fun MiniPlayer(
                         )
 
                         Column(
-                            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.weight(1f).padding(horizontal = Gap.m),
+                            verticalArrangement = Arrangement.spacedBy(Gap.xxs),
                         ) {
                             Text(
                                 text = song.title.uppercase(),
@@ -114,7 +115,7 @@ fun MiniPlayer(
                                         tint = colors.accentInk,
                                         modifier = Modifier.size(12.dp),
                                     )
-                                    Box(Modifier.size(5.dp))
+                                    Box(Modifier.size(Gap.xs))
                                     Text(
                                         text = t("SUL PC · %s", device.uppercase()),
                                         style = MaterialTheme.typography.labelSmall,
@@ -157,9 +158,9 @@ fun MiniPlayer(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = Gap.m),
                 )
-                Box(Modifier.height(4.dp))
+                Box(Modifier.height(Gap.xs))
             }
         }
     }

@@ -41,6 +41,7 @@ import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.Xaos
 import com.example.xaosmusicplayer.data.MusicRepository
 import com.example.xaosmusicplayer.i18n.t
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * La testata di una raccolta, come su Spotify: copertina grande al centro,
@@ -85,17 +86,17 @@ fun SongListScreen(
     ) {
         if (hero != null) {
             // Con la testata il titolo sta sotto la copertina: in alto solo il ritorno.
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = Gap.screen, top = Gap.s, bottom = Gap.xs)) {
                 CircleIconButton(icon = XaosIcons.Back, contentDescription = t("Indietro"), onClick = onBack)
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 12.dp),
+                contentPadding = PaddingValues(bottom = Gap.section),
             ) {
                 item { HeroHeader(title, hero, songs, onPlay = { onPlay(0) }, onShuffle = onShuffleAll) }
                 if (songs.isEmpty()) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().padding(vertical = Gap.empty), contentAlignment = Alignment.Center) {
                             Text(emptyMessage.uppercase(), style = MaterialTheme.typography.labelLarge, color = Xaos.colors.inkSecondary)
                         }
                     }
@@ -128,9 +129,9 @@ fun SongListScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp),
+                .padding(start = Gap.screen, end = Gap.screen, top = Gap.m, bottom = Gap.m),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Gap.inline),
         ) {
             PillButton(
                 text = t("RIPRODUCI"),
@@ -151,7 +152,7 @@ fun SongListScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = 4.dp),
+            contentPadding = PaddingValues(top = Gap.xs, bottom = Gap.section),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
@@ -176,7 +177,7 @@ private fun HeroHeader(
 ) {
     val colors = Xaos.colors
     Column(
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = Gap.screen, end = Gap.screen, top = Gap.xs, bottom = Gap.m),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -187,7 +188,7 @@ private fun HeroHeader(
             Artwork(uri = hero.artwork, cornerRadius = 20, modifier = Modifier.fillMaxSize())
         }
         if (!hero.description.isNullOrBlank()) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
             Text(
                 hero.description,
                 style = MaterialTheme.typography.bodyMedium,
@@ -195,10 +196,10 @@ private fun HeroHeader(
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(Gap.l))
         Column(Modifier.fillMaxWidth()) {
             Text(hero.kind, style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Gap.xs))
             Text(
                 MusicRepository.displayName(title),
                 style = MaterialTheme.typography.headlineSmall,
@@ -215,18 +216,18 @@ private fun HeroHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Gap.xs))
             Text(
                 t("[%d] BRANI · %s", songs.size, totalLength(songs.sumOf { it.durationMs })),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.inkTertiary,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 hero.actions?.invoke(this)
                 Spacer(Modifier.weight(1f))
                 CircleIconButton(icon = XaosIcons.Shuffle, contentDescription = t("Casuale"), onClick = onShuffle)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.inline))
                 // Il play grande a destra, nel colore d'accento, come su Spotify.
                 Box(
                     Modifier

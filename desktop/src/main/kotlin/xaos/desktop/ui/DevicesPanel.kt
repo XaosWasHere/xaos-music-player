@@ -33,6 +33,7 @@ import xaos.desktop.library.Album
 import xaos.desktop.library.LibrarySnapshot
 import xaos.desktop.library.ScanState
 import xaos.desktop.player.Player
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import xaos.desktop.i18n.t
 
@@ -80,7 +81,7 @@ private fun DevicesPanel(beam: BeamServer, player: Player, onClose: () -> Unit) 
         states[r.id]?.status == RemoteState.Status.ONLINE &&
             prefs.beamDevices.none { it.pcId == r.id && it.name in reporting }
     }
-    Column(Modifier.width(380.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.width(380.dp).padding(Gap.card), verticalArrangement = Arrangement.spacedBy(Gap.block)) {
         SectionHeader(t("DISPOSITIVI"))
         if (phones.isEmpty() && silentPcs.isEmpty()) {
             Text(
@@ -131,8 +132,8 @@ private fun ConnectedDevice(phone: ConnectedPhone, beam: BeamServer, hasPcTrack:
         mine = phone.mine,
     )
     androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Gap.buttons),
+        verticalArrangement = Arrangement.spacedBy(Gap.buttons),
     ) {
         // Un dispositivo di qualcun altro non si comanda: se ne vede solo cosa ascolta.
         if (phone.mine) {
@@ -161,9 +162,9 @@ private fun DeviceHeader(name: String, detail: String, live: Boolean, icon: andr
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(18.dp)) { AccentDot(size = 8.dp, color = if (live) colors.accent else colors.track) }
         Icon(icon, null, tint = colors.inkSecondary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
                 Text(name, style = MaterialTheme.typography.labelLarge, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (!mine) Tag(t("DI ALTRI"))
             }

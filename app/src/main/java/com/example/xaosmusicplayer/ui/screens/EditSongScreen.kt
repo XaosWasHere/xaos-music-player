@@ -50,6 +50,7 @@ import com.example.xaosmusicplayer.ui.components.Artwork
 import com.example.xaosmusicplayer.ui.theme.Xaos
 import kotlinx.coroutines.launch
 import com.example.xaosmusicplayer.i18n.t
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Correzione dei metadati di un brano.
@@ -159,9 +160,9 @@ fun EditSongScreen(
                 // mentre si scrive, che è l'unico momento in cui serve.
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Gap.screen),
         ) {
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Gap.section))
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -181,7 +182,7 @@ fun EditSongScreen(
                             )
                         },
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Gap.s))
                 Text(
                     text = t("TOCCA PER CAMBIARE COPERTINA"),
                     style = MaterialTheme.typography.labelMedium,
@@ -189,7 +190,7 @@ fun EditSongScreen(
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(Gap.section))
 
             LabeledTextField(label = t("TITOLO"), value = title, onValueChange = { title = it })
 
@@ -233,7 +234,7 @@ fun EditSongScreen(
             )
 
             if (hasEdits) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Gap.l))
                 TextButton(onClick = onReset) {
                     Text(
                         text = t("RIPRISTINA DATI ORIGINALI"),
@@ -243,7 +244,7 @@ fun EditSongScreen(
                 }
             }
 
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(Gap.section))
         }
     }
 }
@@ -274,7 +275,7 @@ internal fun LabeledTextField(
     onValueChange: (String) -> Unit,
     numeric: Boolean = false,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = FIELD_GAP.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = FIELD_GAP)) {
         // Stessa fascia dei campi con suggerimenti, così tutte le etichette
         // stanno alla stessa distanza dal proprio campo.
         Row(
@@ -287,7 +288,7 @@ internal fun LabeledTextField(
                 color = Xaos.colors.inkSecondary,
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Gap.xs))
         XaosTextField(value = value, onValueChange = onValueChange, numeric = numeric)
     }
 }
@@ -343,7 +344,7 @@ private fun SuggestingField(
             .take(MAX_SUGGESTIONS)
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = FIELD_GAP.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = FIELD_GAP)) {
         // Etichetta e proposte condividono la stessa riga, alta quanto un chip
         // anche quando è vuota. Così il campo resta attaccato alla sua etichetta
         // come tutti gli altri — una fascia libera in mezzo lo farebbe sembrare
@@ -363,12 +364,12 @@ private fun SuggestingField(
             )
 
             if (matches.isNotEmpty()) {
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Gap.inline),
                 ) {
                     matches.forEach { suggestion ->
                         Box(
@@ -390,7 +391,7 @@ private fun SuggestingField(
             }
         }
 
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Gap.xs))
         XaosTextField(value = value, onValueChange = onValueChange)
     }
 }
@@ -406,4 +407,4 @@ private const val MAX_SUGGESTIONS = 6
 private const val LABEL_ROW_HEIGHT = 30
 
 /** Distanza fra un campo e l'etichetta del successivo: più del respiro interno. */
-private const val FIELD_GAP = 10
+private val FIELD_GAP = Gap.m

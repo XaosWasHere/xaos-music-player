@@ -55,6 +55,7 @@ import com.example.xaosmusicplayer.data.MusicRepository
 import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.i18n.tc
 import com.example.xaosmusicplayer.i18n.tDot
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** Voci del menu in alto a destra della libreria. */
 @Composable
@@ -134,11 +135,11 @@ private fun LibraryTabs(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = Gap.screen)
             .clip(shape)
             .background(colors.card, shape)
             .border(1.dp, colors.line, shape)
-            .padding(4.dp),
+            .padding(Gap.xs),
     ) {
         LibraryTab.entries.forEach { entry ->
             val isSelected = entry == selected
@@ -162,7 +163,7 @@ private fun LibraryTabs(
             ) {
                 if (isSelected) {
                     AccentDot(size = 5.dp)
-                    Spacer(Modifier.size(6.dp))
+                    Spacer(Modifier.size(Gap.inline))
                 }
                 Text(
                     text = entry.label,
@@ -170,7 +171,7 @@ private fun LibraryTabs(
                     color = text,
                 )
                 counts[entry]?.let { count ->
-                    Spacer(Modifier.size(4.dp))
+                    Spacer(Modifier.size(Gap.xs))
                     Text(
                         text = "$count",
                         style = MaterialTheme.typography.labelSmall,
@@ -180,7 +181,7 @@ private fun LibraryTabs(
             }
         }
     }
-    Spacer(Modifier.size(8.dp))
+    Spacer(Modifier.size(Gap.s))
 }
 
 @Composable
@@ -196,7 +197,7 @@ private fun SongList(
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 8.dp),
+        contentPadding = PaddingValues(bottom = Gap.section),
     ) {
         itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
             SongRow(
@@ -222,7 +223,7 @@ private fun ArtistList(artists: List<Artist>, onClick: (Artist) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onClick(artist) }
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(horizontal = Gap.screen, vertical = Gap.row),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -233,14 +234,14 @@ private fun ArtistList(artists: List<Artist>, onClick: (Artist) -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.size(12.dp))
+                Spacer(Modifier.size(Gap.m))
                 Text(
                     text = "[${artist.songCount}·${artist.albumCount}]",
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.inkTertiary,
                 )
             }
-            Hairline(Modifier.padding(horizontal = 20.dp))
+            Hairline(Modifier.padding(horizontal = Gap.screen))
         }
     }
 }
@@ -258,9 +259,9 @@ private fun AlbumGrid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, top = Gap.s, bottom = Gap.section),
+        horizontalArrangement = Arrangement.spacedBy(Gap.item),
+        verticalArrangement = Arrangement.spacedBy(Gap.item),
     ) {
         items(albums, key = { it.id }) { album ->
             AlbumCell(
@@ -299,12 +300,12 @@ private fun LoadingState() {
 private fun PermissionPrompt(onRequest: () -> Unit) {
     val colors = Xaos.colors
     Box(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = Modifier.fillMaxSize().padding(Gap.xxl),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Gap.l),
         ) {
             Text(
                 text = t("ACCESSO ALLA MUSICA"),

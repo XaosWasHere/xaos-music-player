@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.drawscope.translate
 import com.example.xaosmusicplayer.ui.icons.XaosIcons
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /*
  * I mattoni dell'aspetto Nothing: la griglia di puntini, le card velate con il
@@ -139,14 +140,14 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AccentDot()
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(Gap.inline))
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             color = colors.ink,
         )
         if (count != null) {
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(Gap.inline))
             Text(
                 text = "[$count]",
                 style = MaterialTheme.typography.labelLarge,
@@ -230,7 +231,7 @@ fun PillButton(
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Gap.inline),
     ) {
         if (icon != null) {
             Icon(

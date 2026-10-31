@@ -44,6 +44,7 @@ import xaos.desktop.i18n.tDot
 import xaos.desktop.player.Player
 import xaos.desktop.player.PlaySource
 import xaos.desktop.theme.DotText
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import java.time.Instant
 import java.time.LocalDate
@@ -58,14 +59,14 @@ fun FavoritesScreen(snapshot: LibrarySnapshot, data: UserDataState, player: Play
     val tracks = remember(snapshot, data.favorites) {
         data.favorites.asReversed().mapNotNull { snapshot.byPath[it] }.distinctBy { it.path }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
             ScreenTitle(
                 tDot("PREFERITI"),
                 caption = t("[%d] BRANI · %s · SI SINCRONIZZANO COL TELEFONO", tracks.size, formatDuration(tracks.sumOf { it.durationMs })),
                 trailing = if (tracks.isNotEmpty()) {
                     {
-                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                             PillButton(t("RIPRODUCI"), onClick = { player.play(tracks, 0, PlaySource(PlaySource.Kind.FAVORITES, "", t("Preferiti"))) }, icon = XaosIcons.Play, filled = true)
                             PillButton(t("CASUALE"), onClick = { player.play(tracks.shuffled(), 0, PlaySource(PlaySource.Kind.FAVORITES, "", t("Preferiti"))) }, icon = XaosIcons.Shuffle)
                         }
@@ -105,7 +106,7 @@ fun PlaylistsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: Us
             onDismiss = { creating = false },
         )
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
             ScreenTitle(
                 tDotIn("PLAYLIST", "sezione"),
@@ -123,11 +124,11 @@ fun PlaylistsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: Us
                     .fillMaxWidth()
                     .hoverRow()
                     .pressable { onOpen(pl.id) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlaylistCoverImage(pl, tracks.firstOrNull(), size = 48.dp, corner = 8.dp)
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(Gap.icon))
                 Column(Modifier.weight(1f)) {
                     Text(pl.name, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -190,11 +191,11 @@ fun PlaylistDetailScreen(
         )
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), verticalAlignment = Alignment.Top) {
+            Row(Modifier.fillMaxWidth().padding(top = Gap.m, bottom = Gap.section), verticalAlignment = Alignment.Top) {
                 // La copertina, e sotto la descrizione; un clic sulla copertina la cambia.
-                Column(Modifier.width(200.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.width(200.dp), verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                     Box(Modifier.pressable { pickImage()?.let { userData.setPlaylistCover(id, it) } }) {
                         PlaylistCoverImage(pl, tracks.firstOrNull(), size = 200.dp, corner = 20.dp)
                     }
@@ -202,8 +203,8 @@ fun PlaylistDetailScreen(
                         Text(pl.description, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
                     }
                 }
-                Spacer(Modifier.width(28.dp))
-                Column(Modifier.padding(top = 60.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.width(Gap.xl))
+                Column(Modifier.padding(top = 60.dp), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
                     Tag(t("PLAYLIST"))
                     Text(pl.name, style = MaterialTheme.typography.headlineMedium, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -212,8 +213,8 @@ fun PlaylistDetailScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.inkTertiary,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(Modifier.height(Gap.xs))
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                         PillButton(t("RIPRODUCI"), onClick = { player.play(tracks, 0, PlaySource(PlaySource.Kind.PLAYLIST, pl.id, pl.name)) }, icon = XaosIcons.Play, filled = true, enabled = tracks.isNotEmpty())
                         PillButton(t("CASUALE"), onClick = { player.play(tracks.shuffled(), 0, PlaySource(PlaySource.Kind.PLAYLIST, pl.id, pl.name)) }, icon = XaosIcons.Shuffle, enabled = tracks.isNotEmpty())
                         PillButton(t("MODIFICA"), onClick = { renaming = true }, icon = XaosIcons.Edit)
@@ -269,7 +270,7 @@ fun AddToPlaylistDialog(tracks: List<Track>, data: UserDataState, userData: User
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 if (data.playlists.isNotEmpty()) {
                     LazyColumn(Modifier.heightIn(max = 300.dp)) {
                         itemsIndexed(data.playlists, key = { _, p -> p.id }) { _, pl ->
@@ -279,11 +280,11 @@ fun AddToPlaylistDialog(tracks: List<Track>, data: UserDataState, userData: User
                                     .fillMaxWidth()
                                     .hoverRow()
                                     .pressable { userData.addToPlaylist(pl.id, tracks); onDone(pl.name) }
-                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                    .padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(XaosIcons.PlaylistMusic, null, tint = colors.inkSecondary, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(12.dp))
+                                Spacer(Modifier.width(Gap.m))
                                 Text(pl.name, style = MaterialTheme.typography.bodyMedium, color = colors.ink, modifier = Modifier.weight(1f))
                                 if (has) Text(t("GIÀ PRESENTE"), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
                             }
@@ -344,7 +345,7 @@ private fun PlaylistInfoDialog(name: String, description: String, onConfirm: (St
         containerColor = colors.surface,
         title = { Text(t("Modifica playlist"), style = MaterialTheme.typography.titleLarge, color = colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 XaosTextField(t("NOME"), n, { n = it }, placeholder = t("Nome della playlist"))
                 XaosTextField(t("DESCRIZIONE"), d, { d = it.take(160) }, placeholder = t("Due righe, sotto la copertina"))
                 Text("${d.length}/160", style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
@@ -372,7 +373,7 @@ private fun NameDialog(title: String, initial: String, confirm: String, onConfir
 @Composable
 private fun EmptyHint(title: String, body: String) {
     val colors = Xaos.colors
-    Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = Gap.xxl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.inkTertiary)
     }
@@ -417,13 +418,13 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
         )
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
             ScreenTitle(
                 tDotIn("ASCOLTI", "sezione"),
                 caption = t("PC E TELEFONO INSIEME · CONTA UN ASCOLTO DOPO 30 SECONDI"),
                 trailing = {
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                         StatsPeriod.entries.forEach { p ->
                             PillButton(p.label, onClick = { period = p }, filled = p == period)
                         }
@@ -432,13 +433,13 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
             )
         }
         item {
-            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().nothingCard().padding(22.dp), horizontalArrangement = Arrangement.spacedBy(48.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().nothingCard().padding(Gap.panel), horizontalArrangement = Arrangement.spacedBy(Gap.xxl), verticalArrangement = Arrangement.spacedBy(Gap.l)) {
                 Stat(stats.plays.toString(), t("ASCOLTI"))
                 Stat(stats.minutes.toString(), t("MINUTI"))
                 Stat(stats.distinctSongs.toString(), t("BRANI DIVERSI"))
                 Stat(stats.distinctArtists.toString(), t("ARTISTI"))
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Gap.grid))
         }
         // La cronologia: gli ultimi brani ascoltati, qualunque sia il periodo scelto.
         if (recent.isNotEmpty()) {
@@ -451,7 +452,7 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
                         }
                     }
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(Gap.grid))
             }
         }
         if (stats.plays == 0) {
@@ -461,10 +462,10 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
                 androidx.compose.foundation.layout.BoxWithConstraints {
                 val wide = maxWidth > 820.dp
                 val arrange: @Composable (@Composable () -> Unit, @Composable () -> Unit) -> Unit = { a, b ->
-                    if (wide) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    if (wide) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap.grid)) {
                         Box(Modifier.weight(1.3f)) { a() }
                         Box(Modifier.weight(1f)) { b() }
-                    } else Column(verticalArrangement = Arrangement.spacedBy(20.dp)) { a(); b() }
+                    } else Column(verticalArrangement = Arrangement.spacedBy(Gap.grid)) { a(); b() }
                 }
                 arrange({
                     RankCard(t("BRANI PIÙ ASCOLTATI"), Modifier.fillMaxWidth()) {
@@ -475,7 +476,7 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
                         }
                     }
                 }, {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gap.grid)) {
                         RankCard(t("ARTISTI"), Modifier.fillMaxWidth()) {
                             stats.topArtists.forEachIndexed { i, r -> RankRow(i, displayName(r.item), null, r.plays) }
                         }
@@ -492,7 +493,7 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
                 }
             }
             item {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(Gap.section))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         t("[%d] ASCOLTI REGISTRATI IN TUTTO", data.plays.size),
@@ -510,7 +511,7 @@ fun StatsScreen(snapshot: LibrarySnapshot, data: UserDataState, userData: UserDa
 @Composable
 private fun Stat(value: String, label: String) {
     val colors = Xaos.colors
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         DotText(value, color = colors.ink, pitch = 4.dp)
         Text(label, style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
     }
@@ -518,9 +519,10 @@ private fun Stat(value: String, label: String) {
 
 @Composable
 private fun RankCard(title: String, modifier: Modifier, content: @Composable () -> Unit) {
-    Column(modifier.nothingCard().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.nothingCard().padding(Gap.panel), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
         SectionHeader(title)
-        Spacer(Modifier.height(6.dp))
+        // Con lo spazio fra le righe fa lo stesso stacco delle altre intestazioni.
+        Spacer(Modifier.height(Gap.block - Gap.xs))
         content()
     }
 }
@@ -533,13 +535,13 @@ private fun RankRow(index: Int, title: String, subtitle: String?, plays: Int, tr
             .fillMaxWidth()
             .hoverRow()
             .then(if (onClick != null) Modifier.pressable(onClick) else Modifier)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text((index + 1).toString().padStart(2, '0'), style = MaterialTheme.typography.labelMedium, color = if (index == 0) colors.accentInk else colors.inkTertiary, modifier = Modifier.width(30.dp))
         if (track != null) {
             ArtworkImage(track, size = 34.dp, corner = 6.dp)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -554,16 +556,16 @@ private fun RankRow(index: Int, title: String, subtitle: String?, plays: Int, tr
 private fun HistoryRow(track: Track, ago: String, onClick: () -> Unit) {
     val colors = Xaos.colors
     Row(
-        Modifier.fillMaxWidth().hoverRow().pressable(onClick).padding(horizontal = 8.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().hoverRow().pressable(onClick).padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ArtworkImage(track, size = 34.dp, corner = 6.dp)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Text(track.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(displayName(track.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Text(ago, style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
     }
 }

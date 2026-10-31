@@ -60,6 +60,7 @@ import xaos.desktop.library.rememberArtwork
 import xaos.desktop.i18n.t
 import xaos.desktop.player.Player
 import xaos.desktop.player.RepeatMode
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import xaos.desktop.theme.appBackground
 import kotlin.math.PI
@@ -115,7 +116,7 @@ fun FullscreenPlayer(
             FullscreenBackground.OFF -> Box(Modifier.fillMaxSize().dotGrid(colors.dot.copy(alpha = colors.dot.alpha * 0.6f), spacing = 20.dp))
         }
 
-        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 32.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = Gap.xxl)) {
             // ---- testata
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircleIconButton(XaosIcons.ChevronDown, t("Chiudi (Esc)"), onClose, size = 44.dp)
@@ -125,7 +126,7 @@ fun FullscreenPlayer(
                         Modifier
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
                             .pressable(onOpenSource)
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                            .padding(horizontal = Gap.m, vertical = Gap.xs),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                     Text(t("IN RIPRODUZIONE DA"), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
@@ -139,7 +140,7 @@ fun FullscreenPlayer(
                     }
                 }
                 // Lo sfondo si sceglie qui, fra le tre modalità.
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
                     FullscreenBackground.entries.forEach { mode ->
                         CircleIconButton(
                             icon = mode.icon,
@@ -175,7 +176,7 @@ fun FullscreenPlayer(
                                     if (busy) Modifier
                                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
                                         .background(colors.background.copy(alpha = 0.84f))
-                                        .padding(horizontal = 28.dp, vertical = 20.dp)
+                                        .padding(Gap.panel)
                                     else Modifier
                                 ),
                         ) {
@@ -197,13 +198,13 @@ fun FullscreenPlayer(
                                 }
                                 if (track != null) FavoriteButton(track, size = 44.dp)
                             }
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(Modifier.height(Gap.l))
                             LyricsView(player, track, Modifier.weight(1f).fillMaxWidth(), large = true, onEdit = onEditLyrics)
                         }
-                    } else Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    } else Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AccentDot(size = 7.dp, color = if (isPlaying) colors.accent else colors.inkTertiary)
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(Gap.s))
                             Text(
                                 if (isPlaying) t("IN RIPRODUZIONE") else t("IN PAUSA"),
                                 style = MaterialTheme.typography.labelMedium,
@@ -220,7 +221,7 @@ fun FullscreenPlayer(
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             if (track != null) {
-                                Spacer(Modifier.width(16.dp))
+                                Spacer(Modifier.width(Gap.l))
                                 FavoriteButton(track, size = 48.dp)
                             }
                         }
@@ -241,7 +242,7 @@ fun FullscreenPlayer(
                             )
                         }
                         if (upNext.isNotEmpty()) {
-                            Spacer(Modifier.height(24.dp))
+                            Spacer(Modifier.height(Gap.xl))
                             UpNext(upNext)
                         }
                     }
@@ -250,7 +251,7 @@ fun FullscreenPlayer(
 
             // ---- avanzamento e comandi
             if (background == FullscreenBackground.WAVEFORM) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(Gap.m))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(formatDuration(position), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, modifier = Modifier.width(64.dp).padding(bottom = 22.dp))
                     WaveformBar(player, track, position, duration, Modifier.weight(1f).height(150.dp))
@@ -258,7 +259,7 @@ fun FullscreenPlayer(
                         formatDuration(duration),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.inkSecondary,
-                        modifier = Modifier.width(64.dp).padding(start = 14.dp, bottom = 22.dp),
+                        modifier = Modifier.width(64.dp).padding(start = Gap.m, bottom = 22.dp),
                     )
                 }
             } else Row(verticalAlignment = Alignment.CenterVertically) {
@@ -275,15 +276,15 @@ fun FullscreenPlayer(
                     formatDuration(duration),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.inkSecondary,
-                    modifier = Modifier.width(64.dp).padding(start = 14.dp),
+                    modifier = Modifier.width(64.dp).padding(start = Gap.m),
                 )
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(Gap.l))
             Box(Modifier.fillMaxWidth()) {
                 Row(
                     Modifier.align(Alignment.Center),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(28.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Gap.xl),
                 ) {
                     BigModeButton(XaosIcons.Shuffle, t("Casuale"), shuffle && !shown.remote) { shown.toggleShuffle() }
                     CircleIconButton(XaosIcons.Previous, t("Precedente"), { shown.previous() }, size = 56.dp, outlined = false)
@@ -302,9 +303,9 @@ fun FullscreenPlayer(
                 }
                 Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
                     BigModeButton(XaosIcons.Mic, if (lyricsOpen) t("Chiudi il testo") else t("Testo"), lyricsOpen, onToggleLyrics)
-                    Spacer(Modifier.width(18.dp))
+                    Spacer(Modifier.width(Gap.l))
                     Icon(if (volume == 0) XaosIcons.VolumeOff else XaosIcons.Volume, t("Volume"), tint = colors.inkSecondary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(Gap.s))
                     DotSlider(
                         value = volume / 100f,
                         modifier = Modifier.width(if (wideScreen) 150.dp else 90.dp),
@@ -340,12 +341,12 @@ private val FullscreenBackground.icon: ImageVector
 @Composable
 private fun UpNext(tracks: List<Track>) {
     val colors = Xaos.colors
-    Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         Text(t("A SEGUIRE"), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
         tracks.forEach { t ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ArtworkImage(t, size = 36.dp, corner = 6.dp)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Column {
                     Text(t.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(xaos.desktop.library.displayName(t.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

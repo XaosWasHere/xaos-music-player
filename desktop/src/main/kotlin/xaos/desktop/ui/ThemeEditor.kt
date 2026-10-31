@@ -43,6 +43,7 @@ import xaos.desktop.ThemePreset
 import xaos.desktop.theme.customized
 import xaos.desktop.theme.DarkPalette
 import xaos.desktop.theme.LightPalette
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import xaos.desktop.i18n.t
 import xaos.desktop.i18n.tc
@@ -119,11 +120,11 @@ fun ThemeEditor(prefs: SettingsData, settings: Settings) {
         ThemeSlot.entries.forEach { slot ->
             val value = current(slot)
             Row(
-                Modifier.fillMaxWidth().hoverRow().pressable { editing = slot }.padding(horizontal = 10.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().hoverRow().pressable { editing = slot }.padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Swatch(value ?: fallback(slot), size = 26.dp, dimmed = value == null && slot == ThemeSlot.BACKGROUND2)
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(Gap.icon))
                 Column(Modifier.weight(1f)) {
                     Text(slot.label, style = MaterialTheme.typography.labelLarge, color = colors.ink)
                     Text(
@@ -134,7 +135,7 @@ fun ThemeEditor(prefs: SettingsData, settings: Settings) {
                 }
                 Text(value?.hex() ?: t("PREDEFINITO"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
                 if (value != null) {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     CircleIconButton(XaosIcons.Close, t("Torna al predefinito"), { set(slot, null) }, size = 26.dp, outlined = false)
                 }
             }
@@ -213,7 +214,7 @@ private fun ColorPickerDialog(title: String, initial: Color, onChange: (Color) -
         containerColor = colors.surface,
         title = { Text(title, style = MaterialTheme.typography.titleLarge, color = colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                 // Saturazione (orizzontale) e luminosità (verticale).
                 val pure = colorOf(hue, 1f, 1f)
                 Canvas(
@@ -266,13 +267,13 @@ private fun ColorPickerDialog(title: String, initial: Color, onChange: (Color) -
                     drawCircle(Color.White, size.height / 2f - 1.dp.toPx(), Offset(x, size.height / 2f), style = Stroke(2.dp.toPx()))
                 }
                 // I colori pronti.
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.xs)) {
                     PRESETS.forEach { v ->
                         val c = Color(v.toInt())
                         Box(Modifier.pressable { setFrom(c) }) { Swatch(c, size = 20.dp) }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     Swatch(colorOf(hue, sat, bri), size = 34.dp)
                     XaosTextField(t("CODICE"), hex, { typed ->
                         hex = typed.uppercase().take(7)
@@ -297,7 +298,7 @@ private fun ThemePresets(prefs: SettingsData, settings: Settings) {
     var saving by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<ThemePreset?>(null) }
 
-    Spacer(Modifier.height(6.dp))
+    Spacer(Modifier.height(Gap.xs))
     Text(t("PRESET"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
     if (prefs.themePresets.isEmpty()) {
         Text(
@@ -313,11 +314,11 @@ private fun ThemePresets(prefs: SettingsData, settings: Settings) {
                 .fillMaxWidth()
                 .hoverRow()
                 .pressable { settings.update { it.copy(customTheme = preset.theme.copy(enabled = true)) } }
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = Gap.rowH, vertical = Gap.rowV),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ThemePreview(preset.theme, prefs.dark)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Gap.icon))
             Column(Modifier.weight(1f)) {
                 Text(preset.name.uppercase(), style = MaterialTheme.typography.labelLarge, color = colors.ink)
                 Text(
@@ -327,9 +328,9 @@ private fun ThemePresets(prefs: SettingsData, settings: Settings) {
                 )
             }
             CircleIconButton(XaosIcons.Download, t("Esporta come file .xtheme"), { exportTheme(preset) }, size = 28.dp, outlined = false)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Gap.xs))
             CircleIconButton(XaosIcons.Edit, t("Rinomina"), { renaming = preset }, size = 28.dp, outlined = false)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Gap.xs))
             CircleIconButton(
                 XaosIcons.Delete,
                 t("Elimina il preset"),
@@ -339,7 +340,7 @@ private fun ThemePresets(prefs: SettingsData, settings: Settings) {
             )
         }
     }
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
         if (prefs.customTheme.enabled) {
             PillButton(t("SALVA COME PRESET"), onClick = { saving = true }, icon = XaosIcons.Add)
         }
@@ -394,7 +395,7 @@ private fun NameDialog(title: String, initial: String, hint: String?, onConfirm:
         containerColor = colors.surface,
         title = { Text(title, style = MaterialTheme.typography.titleLarge, color = colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.block)) {
                 XaosTextField(t("NOME"), name, { name = it.take(40) }, modifier = Modifier.width(300.dp), placeholder = t("Notte, Carta, Ufficio…"))
                 if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary)
             }

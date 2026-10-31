@@ -50,6 +50,7 @@ import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.Xaos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Xaos Beam sul telefono: l'interruttore, i PC abbinati e quelli trovati in
@@ -83,10 +84,10 @@ fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier:
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Gap.screen),
+            verticalArrangement = Arrangement.spacedBy(Gap.s),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(top = Gap.m), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(if (enabled) t("ACCESO") else t("SPENTO"), style = MaterialTheme.typography.labelLarge, color = colors.ink)
                     Text(
@@ -95,13 +96,13 @@ fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier:
                         color = colors.inkTertiary,
                     )
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Gap.m))
                 Switch(checked = enabled, onCheckedChange = Beam::setEnabled, colors = beamSwitchColors())
             }
 
             if (enabled) {
                 if (pairings.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Gap.s))
                     SectionHeader(t("PC ABBINATI"), count = pairings.size)
                     Hairline()
                     Text(
@@ -122,8 +123,8 @@ fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier:
                         live = status is Beam.Status.Connected,
                     )
                     androidx.compose.foundation.layout.FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Gap.inline),
+                        verticalArrangement = Arrangement.spacedBy(Gap.inline),
                     ) {
                         // Diventare tuo lo conferma il PC; tornare di altri vale subito.
                         PillButton(t("MIO"), onClick = { if (!p.mine && !p.requestedMine) Beam.requestMine(p.id) }, filled = p.mine)
@@ -145,7 +146,7 @@ fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier:
 
                 val paired = pairings.filter { statuses[it.id] != Beam.Status.Revoked }.map { it.id }.toSet()
                 val others = found.filter { it.id !in paired }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Gap.s))
                 SectionHeader(t("PC IN RETE"), count = others.size) {
                     if (scanning) Text(t("RICERCA…"), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
                 }
@@ -166,7 +167,7 @@ fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier:
                         onClick = { pinFor = server },
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.inline)) {
                     PillButton(t("CERCA"), onClick = Beam::scan, icon = XaosIcons.Search)
                     PillButton(t("INSERISCI INDIRIZZO"), onClick = { askAddress = true })
                 }
@@ -176,7 +177,7 @@ fun BeamScreen(onBack: () -> Unit, onBrowse: (String, String) -> Unit, modifier:
                     color = colors.inkTertiary,
                 )
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Gap.section))
         }
     }
 
@@ -199,12 +200,12 @@ private fun DeviceLine(name: String, detail: String, live: Boolean, onClick: (()
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+            .padding(vertical = Gap.row, horizontal = Gap.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(18.dp)) { AccentDot(size = 8.dp, color = if (live) colors.accent else colors.line) }
         Icon(XaosIcons.Computer, contentDescription = null, tint = colors.inkSecondary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Gap.m))
         Column(Modifier.weight(1f)) {
             Text(name.uppercase(), style = MaterialTheme.typography.labelLarge, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.inkTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -226,7 +227,7 @@ private fun PinDialog(server: Beam.Server, onDismiss: () -> Unit) {
         shape = RoundedCornerShape(24.dp),
         title = { Text(t("ABBINA %s", server.name.uppercase()), style = MaterialTheme.typography.titleLarge, color = Xaos.colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 Text(
                     t("Scrivi il PIN che vedi sul PC, in Impostazioni → Xaos Beam."),
                     style = MaterialTheme.typography.bodyMedium,
@@ -244,7 +245,7 @@ private fun PinDialog(server: Beam.Server, onDismiss: () -> Unit) {
                     colors = beamFieldColors(),
                 )
                 Text(t("DI CHI È?"), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkSecondary)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Gap.inline)) {
                     PillButton(t("MIO"), onClick = { mine = true }, filled = mine)
                     PillButton(t("DI ALTRI"), onClick = { mine = false }, filled = !mine)
                 }
@@ -295,7 +296,7 @@ private fun AddressDialog(onDismiss: () -> Unit, onFound: (Beam.Server) -> Unit)
         shape = RoundedCornerShape(24.dp),
         title = { Text(t("INDIRIZZO DEL PC"), style = MaterialTheme.typography.titleLarge, color = Xaos.colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 Text(
                     t("Se il PC non compare da solo: l'indirizzo è nelle sue impostazioni, sotto Xaos Beam."),
                     style = MaterialTheme.typography.bodyMedium,
@@ -345,7 +346,7 @@ fun BeamOwnershipDialog(pcName: String, onAnswer: (Boolean) -> Unit) {
         shape = RoundedCornerShape(24.dp),
         title = { Text(pcName.uppercase(), style = MaterialTheme.typography.titleLarge, color = Xaos.colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 Text(
                     t("Questo PC chiede di riconoscere questo telefono come tuo. Se il PC è davvero tuo, conferma: potrete comandarvi a vicenda e la sua musica entrerà nella libreria del telefono."),
                     style = MaterialTheme.typography.bodyMedium,

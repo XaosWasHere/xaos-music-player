@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.example.xaosmusicplayer.i18n.tc
 import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.Xaos
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** Le sezioni principali dell'app, come su Spotify. */
 enum class Section(private val italian: String, val icon: ImageVector) {
@@ -50,7 +51,7 @@ fun BottomBar(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(top = Gap.xs, bottom = Gap.xs),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         Section.entries.forEach { section ->
@@ -87,7 +88,7 @@ private fun SectionTab(
             onClick = onClick,
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Gap.xs),
     ) {
         Icon(
             imageVector = section.icon,

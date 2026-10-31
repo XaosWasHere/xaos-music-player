@@ -70,6 +70,7 @@ import xaos.desktop.online.OnlineTrack
 import xaos.desktop.online.YtDlp
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import xaos.desktop.theme.DotText
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import java.util.Locale
 
@@ -121,7 +122,7 @@ fun AlbumsScreen(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     DotSpinner(size = 40.dp)
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(Gap.m))
                     Text(t("LETTURA DELLA LIBRERIA  %d/%d", scan.done, scan.total), style = MaterialTheme.typography.labelLarge, color = Xaos.colors.inkSecondary)
                 }
             }
@@ -133,14 +134,15 @@ fun AlbumsScreen(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(184.dp),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen),
+        horizontalArrangement = Arrangement.spacedBy(Gap.grid),
+        verticalArrangement = Arrangement.spacedBy(Gap.grid),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             ScreenTitle(
                 title ?: tDotIn("ALBUM", "sezione"),
                 caption = caption ?: t("[%d] ALBUM · [%d] ARTISTI", snapshot.albums.size, snapshot.artists.size),
+                bottom = Gap.section - Gap.grid,
             )
         }
         items(snapshot.albums, key = { it.key }) { album -> AlbumCard(album) { onOpen(album) } }
@@ -155,17 +157,17 @@ private fun AlbumCard(album: Album, onClick: () -> Unit) {
             .nothingCard()
             .hoverRow()
             .pressable(onClick)
-            .padding(8.dp),
+            .padding(Gap.s),
     ) {
         BoxWithArtwork(album.tracks.firstOrNull())
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Gap.s))
         Text(
             displayName(album.title).uppercase(),
             style = MaterialTheme.typography.titleMedium,
             color = colors.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = Gap.xs),
         )
         Text(
             displayName(album.artist),
@@ -173,7 +175,7 @@ private fun AlbumCard(album: Album, onClick: () -> Unit) {
             color = colors.inkSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = Gap.xs, end = Gap.xs, bottom = Gap.xs),
         )
     }
 }
@@ -194,12 +196,12 @@ fun AlbumDetailScreen(album: Album?, player: Player, onOpenArtist: (String) -> U
     val colors = Xaos.colors
     val actions = LocalTrackActions.current
     val current by player.current.collectAsState()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.fillMaxWidth().padding(top = Gap.m, bottom = Gap.section), verticalAlignment = Alignment.Bottom) {
                 ArtworkImage(album.tracks.firstOrNull(), size = 220.dp, corner = 20.dp)
-                Spacer(Modifier.width(28.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.width(Gap.xl))
+                Column(verticalArrangement = Arrangement.spacedBy(Gap.s)) {
                     Tag(t("ALBUM"))
                     Text(displayName(album.title), style = MaterialTheme.typography.headlineMedium, color = colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -217,8 +219,8 @@ fun AlbumDetailScreen(album: Album?, player: Player, onOpenArtist: (String) -> U
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.inkTertiary,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(Modifier.height(Gap.xs))
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                         PillButton(t("RIPRODUCI"), onClick = { player.play(album.tracks, 0, PlaySource(PlaySource.Kind.ALBUM, album.key, displayName(album.title))) }, icon = XaosIcons.Play, filled = true)
                         PillButton(t("CASUALE"), onClick = { player.play(album.tracks.shuffled(), 0, PlaySource(PlaySource.Kind.ALBUM, album.key, displayName(album.title))) }, icon = XaosIcons.Shuffle)
                         // Un album del PC di qualcun altro si ascolta e basta; uno
@@ -268,7 +270,7 @@ fun SongsScreen(
         return
     }
     val tracks = remember(snapshot.tracks, sort, descending) { sortTracks(snapshot.tracks, sort, descending) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item {
             ScreenTitle(
                 tDot("BRANI"),
@@ -312,7 +314,7 @@ fun TrackHeader(
         ) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = if (active) colors.ink else colors.inkTertiary)
             if (active && key != xaos.desktop.SongSort.LIBRARY) {
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Gap.xs))
                 Icon(
                     if (descending) XaosIcons.ArrowDown else XaosIcons.ArrowUp,
                     if (descending) t("Decrescente") else t("Crescente"),
@@ -323,7 +325,7 @@ fun TrackHeader(
         }
     }
     Column {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Gap.rowH, vertical = Gap.rowV), verticalAlignment = Alignment.CenterVertically) {
             Head("#", xaos.desktop.SongSort.LIBRARY, Modifier.width(40.dp))
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Head(t("TITOLO"), xaos.desktop.SongSort.TITLE, Modifier)
@@ -333,11 +335,12 @@ fun TrackHeader(
                 }
             }
             if (showAlbum) Head(t("ALBUM"), xaos.desktop.SongSort.ALBUM, Modifier.weight(0.7f))
-            Spacer(Modifier.width(36.dp))
+            // Il posto del cuore (30) e del suo spazio nella riga.
+            Spacer(Modifier.width(30.dp + Gap.s))
             Head(t("DURATA"), xaos.desktop.SongSort.DURATION, Modifier.width(64.dp))
         }
         Hairline()
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Gap.xs))
     }
 }
 
@@ -370,7 +373,7 @@ fun TrackRow(
                 if (event.buttons.isSecondaryPressed && actions != null) menuOpen = true
             }
             .pressable(onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(40.dp)) {
@@ -379,9 +382,9 @@ fun TrackRow(
         }
         if (showArtwork) {
             ArtworkImage(track, size = 38.dp, corner = 6.dp)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.icon))
         }
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+        Column(Modifier.weight(1f).padding(end = Gap.m)) {
             Text(
                 track.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -398,12 +401,12 @@ fun TrackRow(
                 color = colors.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(0.7f).padding(end = 12.dp),
+                modifier = Modifier.weight(0.7f).padding(end = Gap.m),
             )
         }
         // Il cuore si vede sempre sui preferiti, sugli altri solo col mouse sopra.
         FavoriteButton(track, visible = hovered || menuOpen)
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Gap.s))
         Text(formatDuration(track.durationMs), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary, modifier = Modifier.width(64.dp))
         if (actions != null) {
             Box {
@@ -508,7 +511,7 @@ fun ArtistsScreen(snapshot: LibrarySnapshot, onOpen: (Artist) -> Unit) {
         EmptyMessage(t("NESSUN ARTISTA"))
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen)) {
         item { ScreenTitle(tDot("ARTISTI"), caption = t("[%d] ARTISTI", snapshot.artists.size)) }
         items(snapshot.artists, key = { it.name }) { artist ->
             Row(
@@ -516,11 +519,11 @@ fun ArtistsScreen(snapshot: LibrarySnapshot, onOpen: (Artist) -> Unit) {
                     .fillMaxWidth()
                     .hoverRow()
                     .pressable { onOpen(artist) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ArtworkImage(artist.albums.firstOrNull()?.tracks?.firstOrNull(), size = 44.dp, corner = 22.dp)
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(Gap.icon))
                 Text(displayName(artist.name).uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(t("[%d] ALBUM · [%d] BRANI", artist.albums.size, artist.trackCount), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
             }
@@ -538,16 +541,18 @@ fun ArtistDetailScreen(artist: Artist?, player: Player, onOpenAlbum: (Album) -> 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(184.dp),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 28.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen),
+        horizontalArrangement = Arrangement.spacedBy(Gap.grid),
+        verticalArrangement = Arrangement.spacedBy(Gap.grid),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.padding(top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(top = Gap.m, bottom = Gap.section - Gap.grid), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
                 Tag(t("ARTISTA"))
                 Text(displayName(artist.name), style = MaterialTheme.typography.headlineMedium, color = Xaos.colors.ink)
                 Text(t("[%d] ALBUM · [%d] BRANI", artist.albums.size, artist.trackCount), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkTertiary)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Come nella testata dell'album: un po' d'aria in più prima dei bottoni.
+                Spacer(Modifier.height(Gap.xs))
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(t("RIPRODUCI"), onClick = { player.play(all, 0, PlaySource(PlaySource.Kind.ARTIST, artist.name, displayName(artist.name))) }, icon = XaosIcons.Play, filled = true)
                     PillButton(t("CASUALE"), onClick = { player.play(all.shuffled(), 0, PlaySource(PlaySource.Kind.ARTIST, artist.name, displayName(artist.name))) }, icon = XaosIcons.Shuffle)
                 }
@@ -581,29 +586,29 @@ fun SearchResults(
     val online by ytdlp.search.collectAsState()
     val downloads by ytdlp.downloads.collectAsState()
     val nothingLocal = artists.isEmpty() && albums.isEmpty() && tracks.isEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 12.dp, bottom = 28.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, top = Gap.m, bottom = Gap.screen)) {
         if (artists.isNotEmpty()) {
-            item { SectionHeader(t("ARTISTI"), count = artists.size, modifier = Modifier.padding(vertical = 10.dp)) }
+            item { SectionHeader(t("ARTISTI"), count = artists.size, modifier = Modifier.padding(bottom = Gap.block)) }
             items(artists, key = { "a-" + it.name }) { artist ->
                 Row(
-                    Modifier.fillMaxWidth().hoverRow().pressable { onOpenArtist(artist) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().hoverRow().pressable { onOpenArtist(artist) }.padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ArtworkImage(artist.albums.firstOrNull()?.tracks?.firstOrNull(), size = 36.dp, corner = 18.dp)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Gap.icon))
                     Text(displayName(artist.name).uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink)
                 }
             }
         }
         if (albums.isNotEmpty()) {
-            item { SectionHeader(t("ALBUM"), count = albums.size, modifier = Modifier.padding(top = 18.dp, bottom = 10.dp)) }
+            item { SectionHeader(t("ALBUM"), count = albums.size, modifier = Modifier.padding(top = Gap.section, bottom = Gap.block)) }
             items(albums, key = { "b-" + it.key }) { album ->
                 Row(
-                    Modifier.fillMaxWidth().hoverRow().pressable { onOpenAlbum(album) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().hoverRow().pressable { onOpenAlbum(album) }.padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ArtworkImage(album.tracks.firstOrNull(), size = 44.dp, corner = 8.dp)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Gap.icon))
                     Column {
                         Text(displayName(album.title).uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(displayName(album.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
@@ -617,12 +622,12 @@ fun SearchResults(
                     t("Niente in libreria per \"%s\".", query),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.inkTertiary,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = Gap.rowH, vertical = Gap.rowV),
                 )
             }
         }
         if (tracks.isNotEmpty()) {
-            item { SectionHeader(t("BRANI"), count = tracks.size, modifier = Modifier.padding(top = 18.dp, bottom = 10.dp)) }
+            item { SectionHeader(t("BRANI"), count = tracks.size, modifier = Modifier.padding(top = Gap.section, bottom = Gap.block)) }
             itemsIndexed(tracks, key = { _, t -> "t-" + t.path }) { index, track ->
                 TrackRow(
                     number = index + 1,
@@ -638,7 +643,7 @@ fun SearchResults(
         item {
             SectionHeader(
                 t("IN RETE"),
-                modifier = Modifier.padding(top = 28.dp, bottom = 10.dp),
+                modifier = Modifier.padding(top = Gap.section, bottom = Gap.block),
                 count = (online as? OnlineSearch.Results)?.takeIf { it.query == query }?.tracks?.size,
             )
         }
@@ -649,22 +654,22 @@ fun SearchResults(
                     t("Gli strumenti per scaricare non sono ancora pronti: se il messaggio resta, reinstalla Xaos."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.inkTertiary,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Gap.rowH),
                 )
-                current is OnlineSearch.Searching -> Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                current is OnlineSearch.Searching -> Row(Modifier.padding(horizontal = Gap.rowH, vertical = Gap.rowV), verticalAlignment = Alignment.CenterVertically) {
                     DotSpinner(size = 20.dp)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Gap.icon))
                     Text(t("RICERCA IN CORSO…"), style = MaterialTheme.typography.labelLarge, color = colors.inkSecondary)
                 }
                 current is OnlineSearch.Results && current.query == query -> Unit
                 else -> Row(
-                    Modifier.fillMaxWidth().nothingCard().pressable { ytdlp.search(query) }.padding(14.dp),
+                    Modifier.fillMaxWidth().nothingCard().pressable { ytdlp.search(query) }.padding(horizontal = Gap.rowH, vertical = Gap.m),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(36.dp).background(colors.accent, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
                         Icon(XaosIcons.Search, null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
                     }
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(Gap.icon))
                     Column {
                         Text(t("CERCA \"%s\" IN RETE", query.uppercase()), style = MaterialTheme.typography.titleMedium, color = colors.ink)
                         Text(
@@ -687,14 +692,16 @@ fun SearchResults(
 @Composable
 private fun OnlineRow(track: OnlineTrack, state: DownloadState?, onDownload: () -> Unit, onCancel: () -> Unit) {
     val colors = Xaos.colors
+    // Barra e messaggi sotto la riga partono dove comincia il testo, dopo la miniatura.
+    val textStart = Gap.rowH + 64.dp + Gap.icon
     Column {
         Row(
-            Modifier.fillMaxWidth().hoverRow().padding(horizontal = 12.dp, vertical = 7.dp),
+            Modifier.fillMaxWidth().hoverRow().padding(horizontal = Gap.rowH, vertical = Gap.rowV),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OnlineThumb(track.thumbnail)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Spacer(Modifier.width(Gap.icon))
+            Column(Modifier.weight(1f).padding(end = Gap.m)) {
                 Text(track.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(track.uploader, style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -704,27 +711,27 @@ private fun OnlineRow(track: OnlineTrack, state: DownloadState?, onDownload: () 
                 DownloadState.Queued -> DotSpinner(size = 20.dp)
                 is DownloadState.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${(state.progress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     CircleIconButton(XaosIcons.Close, t("Annulla"), onCancel, size = 30.dp)
                 }
                 DownloadState.Converting -> Row(verticalAlignment = Alignment.CenterVertically) {
                     DotSpinner(size = 18.dp)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     Text(t("CONVERSIONE"), style = MaterialTheme.typography.labelSmall, color = colors.inkSecondary)
                 }
                 is DownloadState.Completed -> Row(verticalAlignment = Alignment.CenterVertically) {
                     AccentDot(size = 6.dp)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     Text(t("IN LIBRERIA"), style = MaterialTheme.typography.labelMedium, color = colors.ink)
                 }
                 is DownloadState.Failed -> PillButton(t("RIPROVA"), onClick = onDownload, icon = XaosIcons.Repeat)
             }
         }
         (state as? DownloadState.Running)?.let {
-            DotProgressLine(it.progress, modifier = Modifier.fillMaxWidth().height(6.dp).padding(start = 62.dp, end = 12.dp))
+            DotProgressLine(it.progress, modifier = Modifier.fillMaxWidth().height(6.dp).padding(start = textStart, end = Gap.rowH))
         }
         (state as? DownloadState.Failed)?.let {
-            Text(it.message, style = MaterialTheme.typography.labelSmall, color = colors.accentInk, modifier = Modifier.padding(start = 62.dp, bottom = 6.dp))
+            Text(it.message, style = MaterialTheme.typography.labelSmall, color = colors.accentInk, modifier = Modifier.padding(start = textStart, bottom = Gap.s))
         }
     }
 }

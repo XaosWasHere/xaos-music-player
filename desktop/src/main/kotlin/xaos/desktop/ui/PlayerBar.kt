@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import xaos.desktop.i18n.t
 import xaos.desktop.player.Player
 import xaos.desktop.player.RepeatMode
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 
 /**
@@ -85,7 +86,7 @@ fun PlayerBar(
     Column(Modifier.fillMaxWidth().background(colors.sidebar)) {
         Hairline()
         Row(
-            Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 20.dp),
+            Modifier.fillMaxWidth().height(92.dp).padding(horizontal = Gap.l),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Brano in corso. Il clic destro apre lo stesso menu dei brani in lista.
@@ -114,7 +115,7 @@ fun PlayerBar(
                 if (track != null) {
                     // Copertina e titolo aprono lo schermo intero, come su Spotify.
                     ArtworkImage(track, size = 58.dp, corner = 10.dp, modifier = Modifier.pressable(onOpenFullscreen))
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(Gap.icon))
                     Column(Modifier.weight(1f, fill = false)) {
                         Text(track.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.pressable(onOpenFullscreen))
                         // L'artista porta all'artista, come "Vai all'artista" dal menu.
@@ -125,15 +126,15 @@ fun PlayerBar(
                             onClick = actions?.let { a -> { a.onGoToArtist(track) } },
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     FavoriteButton(track, size = 34.dp)
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(Gap.m))
                 } else if (remote != null) {
                     // Il brano del telefono è già mostrato sopra.
                 } else if (engine == Player.Engine.Starting) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         DotSpinner(size = 16.dp)
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(Gap.icon))
                         Text(t("AVVIO DEL MOTORE AUDIO…"), style = MaterialTheme.typography.labelMedium, color = colors.inkTertiary)
                     }
                 } else if (engine == Player.Engine.Missing) {
@@ -148,7 +149,7 @@ fun PlayerBar(
 
             // Comandi e avanzamento
             Column(Modifier.width(if (narrow) 380.dp else 520.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     ModeButton(XaosIcons.Shuffle, t("Casuale"), shuffle && remote == null) {
                         if (remote != null) onPhone("shuffle") else player.toggleShuffle()
                     }
@@ -170,7 +171,7 @@ fun PlayerBar(
                         repeat != RepeatMode.OFF && remote == null,
                     ) { if (remote != null) onPhone("repeat") else player.cycleRepeat() }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Gap.s))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(formatDuration(shownPosition), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary, modifier = Modifier.width(52.dp))
                     DotSlider(
@@ -185,7 +186,7 @@ fun PlayerBar(
                         formatDuration(shownDuration),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.inkTertiary,
-                        modifier = Modifier.width(52.dp).padding(start = 10.dp),
+                        modifier = Modifier.width(52.dp).padding(start = Gap.s),
                     )
                 }
             }
@@ -198,7 +199,7 @@ fun PlayerBar(
                     tint = colors.inkSecondary,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Gap.s))
                 DotSlider(
                     value = volume / 100f,
                     // Col peso il volume si accorcia quando lo spazio manca, invece
@@ -214,18 +215,18 @@ fun PlayerBar(
                         onVolumeChange(v)
                     },
                 )
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(Gap.m))
                 if (beam != null) {
                     val beamState by beam.state.collectAsState()
                     if (beamState is xaos.desktop.beam.BeamState.Running) {
                         DevicesButton(beam, player)
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(Gap.s))
                     }
                 }
                 ModeButton(XaosIcons.Mic, if (lyricsOpen) t("Chiudi il testo") else t("Testo"), lyricsOpen, onClick = onToggleLyrics)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Gap.s))
                 CircleIconButton(XaosIcons.MiniPlayer, t("Miniplayer"), onOpenMini, size = 34.dp, outlined = false)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Gap.s))
                 CircleIconButton(XaosIcons.Fullscreen, t("Schermo intero"), onOpenFullscreen, size = 34.dp)
             }
         }
@@ -270,13 +271,13 @@ private fun androidx.compose.foundation.layout.RowScope.RemoteNowPlaying(phone: 
             Icon(XaosIcons.MusicNote, null, tint = colors.inkTertiary, modifier = Modifier.size(22.dp))
         }
     }
-    Spacer(Modifier.width(14.dp))
+    Spacer(Modifier.width(Gap.icon))
     Column(Modifier.weight(1f, fill = false)) {
         Text(track.title, style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(xaos.desktop.library.displayName(track.artist), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(if (phone.pc) XaosIcons.Computer else XaosIcons.Phone, null, tint = colors.accentInk, modifier = Modifier.size(12.dp))
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(Gap.xs))
             Text(
                 if (phone.pc) t("SU UN ALTRO PC · %s", phone.name.uppercase()) else t("SUL TELEFONO · %s", phone.name.uppercase()),
                 style = MaterialTheme.typography.labelSmall,
@@ -286,5 +287,5 @@ private fun androidx.compose.foundation.layout.RowScope.RemoteNowPlaying(phone: 
             )
         }
     }
-    Spacer(Modifier.width(12.dp))
+    Spacer(Modifier.width(Gap.m))
 }

@@ -34,6 +34,7 @@ import com.example.xaosmusicplayer.i18n.t
 import com.example.xaosmusicplayer.ui.icons.XaosIcons
 import com.example.xaosmusicplayer.ui.theme.Xaos
 import java.util.Locale
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** Millisecondi come "MM:SS", o "H:MM:SS" per le tracce lunghe. */
 fun formatDuration(ms: Long): String {
@@ -106,7 +107,7 @@ fun SongRow(
             // Il tocco prolungato apre lo stesso menu del pulsante a destra:
             // due gesti per la stessa cosa, non due menu diversi.
             .combinedClickable(onClick = onClick, onLongClick = onMenuClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Gap.screen, vertical = Gap.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val colors = Xaos.colors
@@ -115,15 +116,15 @@ fun SongRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+                .padding(horizontal = Gap.m),
+            verticalArrangement = Arrangement.spacedBy(Gap.xxs),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Il brano in riproduzione ha il punto d'accento davanti: sul tema
                 // chiaro il colore da solo non basterebbe, il giallo non si legge.
                 if (isCurrent) {
                     AccentDot(size = 7.dp)
-                    Spacer(Modifier.size(8.dp))
+                    Spacer(Modifier.size(Gap.s))
                 }
                 Text(
                     text = song.title.uppercase(),
@@ -212,7 +213,7 @@ fun AlbumCell(
         modifier = modifier
             .nothingCard()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(6.dp),
+            .padding(Gap.tile),
     ) {
         Box {
             Artwork(
@@ -224,7 +225,7 @@ fun AlbumCell(
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(8.dp)
+                        .padding(Gap.s)
                         .size(28.dp)
                         .background(colors.background.copy(alpha = 0.75f), androidx.compose.foundation.shape.CircleShape),
                     contentAlignment = Alignment.Center,
@@ -238,7 +239,7 @@ fun AlbumCell(
                 }
             }
         }
-        Column(modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 6.dp)) {
+        Column(modifier = Modifier.padding(start = Gap.tile, end = Gap.tile, top = Gap.s, bottom = Gap.tile)) {
             Text(
                 text = title.uppercase(),
                 style = MaterialTheme.typography.titleMedium,

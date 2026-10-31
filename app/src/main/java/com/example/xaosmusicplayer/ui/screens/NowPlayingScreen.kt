@@ -88,6 +88,7 @@ import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.unit.lerp as lerpSp
 import com.example.xaosmusicplayer.ui.components.PlayPauseGlyph
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /**
  * Il player a tutto schermo, con il testo del brano sotto.
@@ -447,7 +448,7 @@ private fun MorphingHeader(
     val artworkSize = lerpDp(artworkMax, ARTWORK_MIN.dp, collapse)
     // Il testo scivola a destra della copertina mentre questa rimpicciolisce, e
     // insieme risale: sono gli stessi due Text dall'inizio alla fine.
-    val textStart = lerpDp(0.dp, ARTWORK_MIN.dp + 14.dp, collapse)
+    val textStart = lerpDp(0.dp, ARTWORK_MIN.dp + Gap.m, collapse)
     val textTop = lerpDp(artworkMax + 16.dp, 4.dp, collapse)
 
     Box(modifier = modifier.fillMaxWidth().height(height)) {
@@ -720,7 +721,7 @@ private fun ResyncButton(
             tint = palette.onAccent,
             modifier = Modifier.size(14.dp),
         )
-        Spacer(Modifier.size(6.dp))
+        Spacer(Modifier.size(Gap.inline))
         Text(
             text = t("TORNA AL PUNTO"),
             style = MaterialTheme.typography.labelMedium,

@@ -50,6 +50,7 @@ import xaos.desktop.sync.PhoneSync
 import xaos.desktop.online.YtDlp
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import xaos.desktop.theme.Gap
 import xaos.desktop.theme.Xaos
 import xaos.desktop.i18n.Language
 import xaos.desktop.i18n.t
@@ -86,8 +87,8 @@ fun SettingsScreen(
     androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid(
         columns = androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells.Adaptive(CARD_MIN_WIDTH),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 18.dp, bottom = 40.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = Gap.screen, end = Gap.screen, bottom = Gap.screen),
+        horizontalArrangement = Arrangement.spacedBy(Gap.grid),
     ) {
         item(span = androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan.FullLine) {
             ScreenTitle(tDot("IMPOSTAZIONI"), caption = t("OGNI MODIFICA VALE SUBITO"))
@@ -107,7 +108,7 @@ fun SettingsScreen(
                         onRemove = { settings.setRoots(prefs.roots - root) },
                     )
                 }
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(t("AGGIUNGI CARTELLA"), onClick = onAddFolder, icon = XaosIcons.Add, filled = true)
                     PillButton(
                         t("RISCANSIONA"),
@@ -115,7 +116,7 @@ fun SettingsScreen(
                         icon = XaosIcons.Sync,
                         enabled = scan !is ScanState.Scanning,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Gap.s))
                     Text(
                         when (val s = scan) {
                             is ScanState.Scanning -> t("SCANSIONE %d/%d", s.done, s.total)
@@ -128,7 +129,7 @@ fun SettingsScreen(
                 }
                 if (lrcCount > 0) {
                     Hairline()
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                         Column(Modifier.weight(1f)) {
                             Text(t("[%d] TESTI IN FILE .LRC", lrcCount), style = MaterialTheme.typography.labelLarge, color = Xaos.colors.ink)
                             Text(
@@ -177,7 +178,7 @@ fun SettingsScreen(
                 prefs.effectiveDownloadFolder?.let { folder ->
                     FolderRow(path = folder, canRemove = false, onRemove = {})
                 }
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(t("CAMBIA CARTELLA"), onClick = onPickDownloadFolder, icon = XaosIcons.Folder)
                     if (prefs.downloadFolder != null) {
                         PillButton(t("PREDEFINITA"), onClick = { settings.update { it.copy(downloadFolder = null) } })
@@ -206,7 +207,7 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Xaos.colors.inkSecondary,
                 )
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     FullscreenBackground.entries.forEach { mode ->
                         PillButton(
                             mode.label,
@@ -225,13 +226,13 @@ fun SettingsScreen(
         item {
             SettingsCard(t("ASPETTO")) {
                 Text(t("TEMA"), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkSecondary)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(t("SCURO"), onClick = { settings.update { it.copy(dark = true) } }, filled = prefs.dark)
                     PillButton(t("CHIARO"), onClick = { settings.update { it.copy(dark = false) } }, filled = !prefs.dark)
                 }
                 // I nomi delle lingue restano sempre nella lingua stessa.
                 Text(t("LINGUA"), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkSecondary)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(t("AUTOMATICA"), onClick = { settings.update { it.copy(language = null) } }, filled = prefs.language == null)
                     Language.entries.forEach { lang ->
                         PillButton(
@@ -247,7 +248,7 @@ fun SettingsScreen(
                     color = Xaos.colors.inkTertiary,
                 )
                 Text(t("DIMENSIONE INTERFACCIA"), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkSecondary)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     listOf(1.0f to "100%", 1.1f to "110%", 1.25f to "125%").forEach { (scale, label) ->
                         PillButton(
                             label,
@@ -264,7 +265,7 @@ fun SettingsScreen(
         item {
             SettingsCard(t("FINESTRA")) {
                 Text(t("RIDUCI A ICONA"), style = MaterialTheme.typography.labelMedium, color = Xaos.colors.inkSecondary)
-                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                     PillButton(t("NELLA BARRA DELLE APPLICAZIONI"), onClick = { settings.update { it.copy(minimizeToMini = false) } }, filled = !prefs.minimizeToMini)
                     PillButton(t("DIVENTA MINIPLAYER"), onClick = { settings.update { it.copy(minimizeToMini = true) } }, filled = prefs.minimizeToMini)
                 }
@@ -302,7 +303,7 @@ private fun LyricsCard(prefs: SettingsData, settings: Settings) {
                 color = Xaos.colors.inkSecondary,
                 modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Gap.m))
             XaosSwitch(prefs.autoLyrics, onChange = { on -> settings.update { it.copy(autoLyrics = on) } })
         }
         if (prefs.autoLyrics && progress != null && progress.total > 0) {
@@ -368,12 +369,12 @@ private fun DuplicatesCard(groups: List<xaos.desktop.library.DuplicateGroup>, on
             style = MaterialTheme.typography.bodyMedium,
             color = colors.inkSecondary,
         )
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             PillButton(if (open) t("NASCONDI ELENCO") else t("MOSTRA ELENCO"), onClick = { open = !open })
             if (trashSupported && files.isNotEmpty()) {
                 PillButton(t("SPOSTA LE COPIE NEL CESTINO"), onClick = { confirm = true }, icon = XaosIcons.Delete)
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Gap.s))
             Text(
                 result ?: t("[%d] BRANI · [%d] FILE IN PIÙ · %s", groups.size, files.size, formatBytes(bytes)),
                 style = MaterialTheme.typography.labelMedium,
@@ -382,7 +383,7 @@ private fun DuplicatesCard(groups: List<xaos.desktop.library.DuplicateGroup>, on
         }
         if (open) {
             groups.forEach { g ->
-                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = Gap.xs)) {
                     Text("${g.kept.title} · ${g.kept.artist}", style = MaterialTheme.typography.titleSmall, color = colors.ink)
                     Text(t("TIENE  %s", g.kept.path), style = MaterialTheme.typography.labelSmall, color = colors.inkSecondary)
                     g.copies.forEach { c ->
@@ -402,10 +403,10 @@ private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> U
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(bottom = 16.dp)
+            .padding(bottom = Gap.grid)
             .nothingCard()
-            .padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(Gap.panel),
+        verticalArrangement = Arrangement.spacedBy(Gap.block),
     ) {
         SectionHeader(title)
         content()
@@ -417,7 +418,7 @@ private fun SettingsCard(title: String, content: @Composable ColumnScope.() -> U
 private fun DeviceRow(name: String, selected: Boolean, onClick: () -> Unit) {
     val colors = Xaos.colors
     Row(
-        Modifier.fillMaxWidth().hoverRow(selected).pressable(onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().hoverRow(selected).pressable(onClick).padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(20.dp)) {
@@ -438,11 +439,11 @@ private fun FolderRow(path: String, canRemove: Boolean, onRemove: () -> Unit) {
     val colors = Xaos.colors
     val exists = remember(path) { File(path).isDirectory }
     Row(
-        Modifier.fillMaxWidth().hoverRow().padding(horizontal = 10.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().hoverRow().padding(horizontal = Gap.rowH, vertical = Gap.rowV),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(XaosIcons.Folder, null, tint = if (exists) colors.ink else colors.inkTertiary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.icon))
         Column(Modifier.weight(1f)) {
             Text(File(path).name.uppercase(), style = MaterialTheme.typography.titleMedium, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -503,7 +504,7 @@ private fun EqualizerCard(eq: EqualizerSettings, player: Player, onChange: (Equa
         }
 
         if (player.eqPresets.isNotEmpty()) {
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
                 player.eqPresets.forEach { name ->
                     PillButton(
                         name.uppercase(),
@@ -530,7 +531,7 @@ private fun EqualizerCard(eq: EqualizerSettings, player: Player, onChange: (Equa
                         style = MaterialTheme.typography.labelSmall,
                         color = if (value == 0f) colors.inkTertiary else colors.ink,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Gap.s))
                     VerticalDotSlider(
                         value = value,
                         enabled = eq.enabled,
@@ -543,7 +544,7 @@ private fun EqualizerCard(eq: EqualizerSettings, player: Player, onChange: (Equa
                         },
                         modifier = Modifier.width(28.dp).weight(1f),
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Gap.s))
                     Text(formatHz(hz), style = MaterialTheme.typography.labelSmall, color = colors.inkTertiary)
                 }
             }
@@ -561,7 +562,7 @@ private fun EqualizerCard(eq: EqualizerSettings, player: Player, onChange: (Equa
                 String.format(Locale.US, "%+.0f dB", eq.preamp),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.inkSecondary,
-                modifier = Modifier.width(70.dp).padding(start = 12.dp),
+                modifier = Modifier.width(70.dp).padding(start = Gap.m),
             )
             PillButton(
                 t("AZZERA"),
@@ -580,7 +581,7 @@ private fun PhoneCard(prefs: SettingsData, settings: Settings, onPickImportFolde
     var folder by remember(prefs.phoneFolder) { mutableStateOf(prefs.phoneFolder) }
     SettingsCard(t("TELEFONO")) {
         Text(t("CARTELLA DI DESTINAZIONE"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             val shape = RoundedCornerShape(50)
             Box(
                 Modifier
@@ -588,7 +589,7 @@ private fun PhoneCard(prefs: SettingsData, settings: Settings, onPickImportFolde
                     .clip(shape)
                     .background(colors.card, shape)
                     .border(1.dp, colors.line, shape)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = Gap.l, vertical = 10.dp),
             ) {
                 BasicTextField(
                     value = folder,
@@ -616,9 +617,9 @@ private fun PhoneCard(prefs: SettingsData, settings: Settings, onPickImportFolde
             color = colors.inkTertiary,
         )
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Gap.xs))
         Text(t("IMPORTATI DAL TELEFONO, SUL PC IN"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             Text(
                 prefs.effectiveImportFolder ?: "—",
                 style = MaterialTheme.typography.bodyMedium,
@@ -633,12 +634,12 @@ private fun PhoneCard(prefs: SettingsData, settings: Settings, onPickImportFolde
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Gap.xs))
         Text(t("VERSIONE DA INVIARE"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             PillButton(t("MP3 QUANDO C'È"), onClick = { settings.update { it.copy(preferMp3OnPhone = true) } }, filled = prefs.preferMp3OnPhone)
             PillButton(t("ORIGINALE"), onClick = { settings.update { it.copy(preferMp3OnPhone = false) } }, filled = !prefs.preferMp3OnPhone)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Gap.s))
             Text(
                 if (prefs.preferMp3OnPhone) t("Se un brano ha anche la copia MP3, va quella: pesa circa un quinto del FLAC.")
                 else t("Sempre il file originale: qualità piena, molto più spazio."),
@@ -648,7 +649,7 @@ private fun PhoneCard(prefs: SettingsData, settings: Settings, onPickImportFolde
         }
 
         if (prefs.syncExcluded.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                 Text(
                     t("[%d] BRANI ESCLUSI DALLA SINCRONIZZAZIONE", prefs.syncExcluded.size),
                     style = MaterialTheme.typography.labelMedium,
@@ -705,7 +706,7 @@ private fun BeamCard(prefs: SettingsData, settings: Settings, beam: xaos.desktop
             XaosSwitch(prefs.beamEnabled, onChange = { on -> settings.update { it.copy(beamEnabled = on) } })
         }
         Text(t("QUALITÀ DELLO STREAMING"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.buttons), verticalArrangement = Arrangement.spacedBy(Gap.buttons)) {
             xaos.desktop.BeamQuality.entries.forEach { q ->
                 PillButton(q.label, onClick = { settings.update { it.copy(beamQuality = q) } }, filled = prefs.beamQuality == q)
             }
@@ -722,8 +723,8 @@ private fun BeamCard(prefs: SettingsData, settings: Settings, beam: xaos.desktop
         val running = state as? xaos.desktop.beam.BeamState.Running
         if (running != null) {
             Hairline()
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Gap.s)) {
                     Text(t("PIN PER ABBINARE UN DISPOSITIVO"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
                     xaos.desktop.theme.DotText(pin, color = colors.ink, pitch = 4.dp)
                     Text(

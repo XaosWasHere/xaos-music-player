@@ -64,6 +64,7 @@ import com.example.xaosmusicplayer.ui.theme.ThemePreset
 import com.example.xaosmusicplayer.ui.theme.ThemeStore
 import com.example.xaosmusicplayer.ui.theme.customized
 import com.example.xaosmusicplayer.ui.theme.Xaos
+import com.example.xaosmusicplayer.ui.theme.Gap
 
 /** I colori del tema che si possono scegliere, e dove stanno in [CustomTheme]. */
 private enum class ThemeSlot(private val labelIt: String, private val hintIt: String) {
@@ -128,7 +129,7 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = Gap.screen),
         ) {
             ToggleRow(
                 title = t("PERSONALIZZATO"),
@@ -140,7 +141,7 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             )
             if (custom.enabled) {
                 Hairline()
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Gap.s))
                 ThemeSlot.entries.forEach { slot ->
                     val value = current(slot)
                     Row(
@@ -148,11 +149,11 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { editing = slot }
-                            .padding(vertical = 10.dp, horizontal = 4.dp),
+                            .padding(vertical = Gap.row, horizontal = Gap.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Swatch(value ?: fallback(slot), size = 30.dp, dimmed = value == null && slot == ThemeSlot.BACKGROUND2)
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(Gap.m))
                         Column(Modifier.weight(1f)) {
                             Text(slot.label, style = MaterialTheme.typography.labelLarge, color = colors.ink)
                             Text(
@@ -163,12 +164,12 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         }
                         Text(value?.hex() ?: t("PREDEFINITO"), style = MaterialTheme.typography.labelMedium, color = colors.inkSecondary)
                         if (value != null) {
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(Gap.inline))
                             CircleIconButton(XaosIcons.Close, t("Torna al predefinito"), { set(slot, null) }, size = 30.dp)
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Gap.s))
                 Hairline()
                 ToggleRow(
                     title = t("PALLINI DI SFONDO"),
@@ -176,17 +177,17 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     checked = custom.dots,
                     onChange = { on -> store.setCustom(store.custom.value.copy(dots = on)) },
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Gap.s))
                 PillButton(
                     text = t("RIPRISTINA I COLORI"),
                     icon = XaosIcons.Sync,
                     onClick = { store.setCustom(CustomTheme(enabled = true)) },
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Gap.m))
             Hairline()
             PresetsSection(store, dark)
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(Gap.section))
         }
     }
 
@@ -204,14 +205,14 @@ fun ThemeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun ToggleRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val colors = Xaos.colors
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Gap.row),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.ink)
             Text(hint, style = MaterialTheme.typography.bodyMedium, color = colors.inkSecondary)
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Gap.m))
         Switch(
             checked = checked,
             onCheckedChange = onChange,
@@ -281,7 +282,7 @@ private fun ColorPickerDialog(title: String, initial: Color, onChange: (Color) -
         shape = RoundedCornerShape(24.dp),
         title = { Text(title, style = MaterialTheme.typography.titleLarge, color = colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 // Saturazione (orizzontale) e luminosità (verticale).
                 val pure = colorOf(hue, 1f, 1f)
                 Canvas(
@@ -333,13 +334,13 @@ private fun ColorPickerDialog(title: String, initial: Color, onChange: (Color) -
                     drawCircle(Color.White, size.height / 2f - 1.dp.toPx(), Offset(x, size.height / 2f), style = Stroke(2.dp.toPx()))
                 }
                 // I colori pronti.
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Gap.inline), verticalArrangement = Arrangement.spacedBy(Gap.inline)) {
                     PRESETS.forEach { v ->
                         val c = Color(v.toInt())
                         Box(Modifier.clip(CircleShape).clickable { setFrom(c) }) { Swatch(c, size = 28.dp) }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Gap.m)) {
                     Swatch(colorOf(hue, sat, bri), size = 40.dp)
                     OutlinedTextField(
                         value = hex,
@@ -402,7 +403,7 @@ private fun PresetsSection(store: ThemeStore, dark: Boolean) {
         t("PRESET"),
         style = MaterialTheme.typography.titleMedium,
         color = colors.ink,
-        modifier = Modifier.padding(top = 12.dp),
+        modifier = Modifier.padding(top = Gap.m),
     )
     Text(
         if (presets.isEmpty()) t("Salva i colori di adesso con un nome, per riapplicarli quando vuoi. I preset arrivano anche sul PC.")
@@ -410,7 +411,7 @@ private fun PresetsSection(store: ThemeStore, dark: Boolean) {
         style = MaterialTheme.typography.bodyMedium,
         color = colors.inkSecondary,
     )
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(Gap.s))
     presets.forEach { preset ->
         val inUse = current.enabled && preset.theme.copy(enabled = true) == current
         Row(
@@ -418,11 +419,11 @@ private fun PresetsSection(store: ThemeStore, dark: Boolean) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .clickable { store.setCustom(preset.theme.copy(enabled = true)) }
-                .padding(vertical = 10.dp, horizontal = 4.dp),
+                .padding(vertical = Gap.row, horizontal = Gap.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ThemePreview(preset.theme, dark)
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Gap.m))
             Column(Modifier.weight(1f)) {
                 Text(preset.name.uppercase(), style = MaterialTheme.typography.labelLarge, color = colors.ink)
                 Text(
@@ -432,9 +433,9 @@ private fun PresetsSection(store: ThemeStore, dark: Boolean) {
                 )
             }
             CircleIconButton(XaosIcons.Share, t("Condividi il tema"), { com.example.xaosmusicplayer.ui.theme.XTheme.share(context, preset) }, size = 34.dp)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Gap.inline))
             CircleIconButton(XaosIcons.Edit, t("Rinomina"), { renaming = preset }, size = 34.dp)
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Gap.inline))
             CircleIconButton(
                 XaosIcons.Delete,
                 t("Elimina il preset"),
@@ -444,16 +445,16 @@ private fun PresetsSection(store: ThemeStore, dark: Boolean) {
         }
     }
     if (current.enabled) {
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Gap.s))
         PillButton(text = t("SALVA COME PRESET"), icon = XaosIcons.Add, onClick = { saving = true })
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(Gap.s))
     PillButton(text = t("IMPORTA DA FILE"), icon = XaosIcons.Download, onClick = { pick.launch(arrayOf("*/*")) })
     Text(
         t("I temi si passano come file .xtheme: condividine uno, o tocca un file .xtheme ricevuto per aggiungerlo."),
         style = MaterialTheme.typography.labelSmall,
         color = colors.inkTertiary,
-        modifier = Modifier.padding(top = 6.dp),
+        modifier = Modifier.padding(top = Gap.s),
     )
 
     if (saving) {
@@ -490,7 +491,7 @@ private fun NameDialog(title: String, initial: String, hint: String?, onConfirm:
         shape = RoundedCornerShape(24.dp),
         title = { Text(title, style = MaterialTheme.typography.titleLarge, color = colors.ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Gap.m)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(40) },
