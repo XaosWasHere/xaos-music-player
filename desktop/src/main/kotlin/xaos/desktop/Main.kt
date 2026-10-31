@@ -131,8 +131,12 @@ private fun runApp(openFiles: List<File>) = application {
 
     // I testi per tutta la libreria, da LRCLIB, quando la libreria è letta.
     val libraryLyrics = remember {
-        xaos.desktop.online.LibraryLyrics(scope) {
-            scope.launch { library.load(settings.data.value.roots.map(::File).filter { it.isDirectory }) }
+        xaos.desktop.online.LibraryLyrics(
+            scope,
+            // Il brano che suona e quello dopo: VLC li ha aperti o sta per aprirli.
+            isBusy = { t -> (listOfNotNull(player.current.value) + player.upNext.value.take(1)).any { it.path == t.path } },
+        ) { paths ->
+            scope.launch { library.reread(paths) }
         }
     }
     val lyricsSnapshot by library.snapshot.collectAsState()
@@ -164,6 +168,8 @@ private fun runApp(openFiles: List<File>) = application {
         mainWindow[0]?.let { it.toFront(); it.requestFocus() }
     }
     // Con l'impostazione scelta, "riduci a icona" diventa "riduci a miniplayer".
+    // Su Windows la richiesta si ferma prima (TaskbarButtons); qui si passa
+    // solo per le riduzioni che non la fanno, come Win+D.
     LaunchedEffect(windowState.isMinimized) {
         if (windowState.isMinimized && settings.data.value.minimizeToMini && !fullscreen) {
             // Prima la finestra si nasconde, poi torna "non ridotta" mentre è
@@ -217,7 +223,12 @@ private fun runApp(openFiles: List<File>) = application {
         mainWindow[0] = window
         // I controlli nella barra delle applicazioni e nel riquadro multimediale di Windows.
         LaunchedEffect(Unit) {
-            TaskbarButtons.install(window, player, scope)
+            TaskbarButtons.install(window, player, scope, onMinimize = {
+                // Si passa subito al miniplayer, senza che la finestra si riduca.
+                val toMini = settings.data.value.minimizeToMini && !fullscreen && !mini
+                if (toMini) java.awt.EventQueue.invokeLater { mini = true }
+                toMini
+            })
             if (!Settings.isTestInstance) mediaBridge = MediaBridge.start(appResourcesDir?.let { File(it, "media/XaosMedia.exe") }, player, scope)
         }
         // L'ingrandimento vale per tutto: testo, spazi, icone. Si ottiene
@@ -236,8 +247,8 @@ private fun runApp(openFiles: List<File>) = application {
             // Tutta la finestra accetta un file .xtheme trascinato.
             xaos.desktop.ui.ThemeDropZone(settings) {
               androidx.compose.foundation.layout.Box {
-                // Il primo fotogramma è solo l'animazione d'avvio: la finestra
-                // compare subito, e l'interfaccia si compone dal successivo, sotto.
+                // Il primo fotogramma è solo il fondo dell'animazione d'avvio: la
+                // finestra compare subito, e l'interfaccia si compone dal successivo, sotto.
                 var appReady by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     androidx.compose.runtime.withFrameNanos { }
@@ -314,7 +325,7 @@ private fun runApp(openFiles: List<File>) = application {
                 )
                 // Un dispositivo che chiede di essere riconosciuto come mio: si conferma qui.
                 xaos.desktop.ui.BeamOwnershipPrompt(beam)
-                if (intro) xaos.desktop.ui.StartupIntro(onFinished = { intro = false })
+                if (intro) xaos.desktop.ui.StartupIntro(uiReady = appReady, onFinished = { intro = false })
               }
             }
           }

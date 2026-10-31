@@ -82,7 +82,12 @@ class Player {
                 if (ok) vlcPath = discovery.discoveredPath()
                 ok
             }.getOrDefault(false)
-            val f = if (found) runCatching { MediaPlayerFactory("--no-video", "--quiet") }.getOrNull() else null
+            // Un secondo e mezzo di brano letto in anticipo, invece dei 0,3 di
+            // VLC: con la musica su un disco meccanico basta che il disco sia
+            // occupato un attimo (un altro programma, i testi che si scrivono)
+            // perché il brano si fermi e riparta. Da un file locale il buffer
+            // si riempie in un lampo, quindi la partenza non rallenta.
+            val f = if (found) runCatching { MediaPlayerFactory("--no-video", "--quiet", "--file-caching=1500") }.getOrNull() else null
             val player = f?.mediaPlayers()?.newMediaPlayer()
             if (f == null || player == null) {
                 _engine.value = Engine.Missing

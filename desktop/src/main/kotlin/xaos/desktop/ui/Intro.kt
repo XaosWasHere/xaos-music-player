@@ -18,7 +18,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.PointMode
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -34,8 +34,8 @@ import xaos.desktop.theme.dotGlyph
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -45,27 +45,35 @@ object IntroTargets {
 }
 
 /**
- * L'animazione d'avvio. Il pallino d'accento diventa il disco di un
- * giradischi; il disco si divide nelle due bobine di una musicassetta; le
- * linee della cassetta si sciolgono in puntini che formano XAOS; il pallino
- * va al suo posto dopo la S, e la scritta si posa dove sta il logo nella
- * barra laterale. Intanto i puntini dello sfondo si accendono a onda dal
- * centro. Alla fine si dissolve e sotto c'è già l'interfaccia.
+ * L'animazione d'avvio. Il pallino d'accento salta fuori e diventa il disco
+ * di un giradischi; il disco si divide nelle due bobine di una musicassetta;
+ * le linee della cassetta si sciolgono in puntini che formano XAOS; il
+ * pallino salta al suo posto dopo la S, rimbalza, e la scritta si posa dove
+ * sta il logo nella barra laterale. Intanto i puntini dello sfondo si
+ * accendono a onda dal centro. Alla fine si dissolve e sotto c'è già
+ * l'interfaccia.
+ *
+ * L'orologio parte solo quando [uiReady] è vero e il fotogramma che compone
+ * l'interfaccia è passato: quel fotogramma è lungo, e fin lì si vede solo il
+ * fondo, non un pallino fermo ad aspettare.
  *
  * Un clic la salta.
  */
 @Composable
-fun StartupIntro(onFinished: () -> Unit, modifier: Modifier = Modifier) {
+fun StartupIntro(uiReady: Boolean, onFinished: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Xaos.colors
     var t by remember { mutableFloatStateOf(0f) }
     var skip by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(uiReady) {
+        if (!uiReady) return@LaunchedEffect
+        // Il fotogramma che compone l'interfaccia, poi si parte.
+        withFrameNanos { }
         var last = withFrameNanos { it }
         var clock = 0f
         while (true) {
             val now = withFrameNanos { it }
             // Al più un fotogramma per volta: se la finestra si blocca un attimo
-            // (l'interfaccia che si compone sotto), l'animazione aspetta invece
+            // (un'immagine che si carica sotto), l'animazione aspetta invece
             // di saltarne un pezzo.
             clock += ((now - last) / 1e9f).coerceAtMost(MAX_STEP)
             last = now
@@ -98,6 +106,7 @@ private class IntroGeometry(density: androidx.compose.ui.unit.Density, val size:
     val hub = reel * 0.32f
     val stroke = with(density) { 1.5.dp.toPx() }
     val tinyDot = with(density) { 1.6.dp.toPx() }
+    val dotR = with(density) { 8.dp.toPx() }
 
     // ---- la cassetta, con le bobine già al loro posto
     val left = c + Offset(-split, 0f)
@@ -186,60 +195,74 @@ private fun DrawScope.drawIntro(g: IntroGeometry, t: Float, colors: xaos.desktop
     drawRect(colors.background)
     drawWave(g, t, colors)
 
-    // Il pallino c'è già al primo fotogramma: la finestra si apre su di lui.
-    val pop = 1f
-    val discIn = easeOutCubic((t - T_DISC0) / (T_DISC1 - T_DISC0))
+    // Ogni passaggio arriva oltre e torna indietro, come una molla: per le
+    // misure si usa la molla, per le trasparenze la curva morbida, che non
+    // supera mai 1.
+    val pop = easeOutBack((t - T_POP0) / (T_POP1 - T_POP0), 3f)
+    val discIn = spring((t - T_DISC0) / (T_DISC1 - T_DISC0))
     val m = smooth((t - T_SPLIT0) / (T_SPLIT1 - T_SPLIT0))
-    val cassette = smooth((t - T_CAS0) / (T_CAS1 - T_CAS0))
+    val spread = spring((t - T_SPLIT0) / (T_SPLIT1 - T_SPLIT0))
+    val cassette = easeOutCubic((t - T_CAS0) / (T_CAS1 - T_CAS0))
     val dissolve = smooth((t - T_DISS0) / (T_DISS1 - T_DISS0))
     val solid = 1f - dissolve
     val spin = (t - T_DISC0).coerceAtLeast(0f) * 2.6f
+    // Quando la cassetta si chiude fa "boing": si gonfia un attimo e torna.
+    val boing = 1f + 0.07f * wobble((t - T_BOING0) / (T_BOING1 - T_BOING0))
 
-    // ---- il disco, poi le due bobine (due copie che si allontanano)
-    if (discIn > 0f && solid > 0f) {
-        for (side in listOf(-1f, 1f)) {
-            val center = g.c + Offset(side * g.split * m, 0f)
-            val r = (g.disc + (g.reel - g.disc) * m) * discIn
-            drawCircle(colors.surface.copy(alpha = solid), r, center)
-            drawCircle(colors.line.copy(alpha = solid), r, center, style = Stroke(g.stroke))
-            // I solchi: si accendono uno dopo l'altro verso il bordo.
-            for (k in 0 until 5) {
-                val on = smooth((t - T_DISC0 - 0.08f * k) / 0.25f) * solid * (1f - 0.6f * m)
-                if (on > 0f) drawCircle(colors.inkTertiary.copy(alpha = 0.45f * on), r * (0.45f + 0.11f * k), center, style = Stroke(g.stroke * 0.7f))
-            }
-            // Due segni che girano: si vede che il disco va.
-            rotate(spin * 57.3f, center) {
-                for (k in 0 until 2) {
-                    val a = k * PI.toFloat()
-                    val dir = Offset(cos(a), sin(a))
-                    drawLine(colors.inkSecondary.copy(alpha = 0.7f * solid), center + dir * (r * 0.62f), center + dir * (r * 0.86f), g.stroke, StrokeCap.Round)
+    scale(boing, g.c) {
+        // ---- il disco, poi le due bobine (due copie che si allontanano)
+        if (discIn > 0f && solid > 0f) {
+            for (side in listOf(-1f, 1f)) {
+                val center = g.c + Offset(side * g.split * spread, 0f)
+                val r = (g.disc + (g.reel - g.disc) * spread) * discIn
+                drawCircle(colors.surface.copy(alpha = solid), r, center)
+                drawCircle(colors.line.copy(alpha = solid), r, center, style = Stroke(g.stroke))
+                // I solchi: si accendono uno dopo l'altro verso il bordo.
+                for (k in 0 until 5) {
+                    val on = smooth((t - T_DISC0 - 0.06f * k) / 0.2f) * solid * (1f - 0.6f * m)
+                    if (on > 0f) drawCircle(colors.inkTertiary.copy(alpha = 0.45f * on), r * (0.45f + 0.11f * k), center, style = Stroke(g.stroke * 0.7f))
+                }
+                // Due segni che girano: si vede che il disco va.
+                rotate(spin * 57.3f, center) {
+                    for (k in 0 until 2) {
+                        val a = k * PI.toFloat()
+                        val dir = Offset(cos(a), sin(a))
+                        drawLine(colors.inkSecondary.copy(alpha = 0.7f * solid), center + dir * (r * 0.62f), center + dir * (r * 0.86f), g.stroke, StrokeCap.Round)
+                    }
+                }
+                // Il mozzo della bobina: anello, foro e tre denti, quando il disco si divide.
+                if (m > 0f) {
+                    val hubR = g.hub * spread
+                    drawCircle(colors.ink.copy(alpha = m * solid), hubR, center)
+                    drawCircle(colors.background.copy(alpha = m * solid), hubR * 0.69f, center)
+                    for (k in 0 until 3) {
+                        val a = spin + k * 2.0944f
+                        drawCircle(colors.ink.copy(alpha = m * solid), hubR * 0.19f, center + Offset(cos(a), sin(a)) * (hubR * 0.62f))
+                    }
                 }
             }
-            // Il mozzo della bobina: anello, foro e tre denti, quando il disco si divide.
-            if (m > 0f) {
-                val hubR = g.hub * m
-                drawCircle(colors.ink.copy(alpha = m * solid), hubR, center)
-                drawCircle(colors.background.copy(alpha = m * solid), hubR * 0.69f, center)
-                for (k in 0 until 3) {
-                    val a = spin + k * 2.0944f
-                    drawCircle(colors.ink.copy(alpha = m * solid), hubR * 0.19f, center + Offset(cos(a), sin(a)) * (hubR * 0.62f))
+        }
+
+        // ---- il resto della cassetta: corpo, nastro, rulli, testina, che si disegnano
+        if (cassette > 0f && solid > 0f) {
+            val ink = colors.inkSecondary.copy(alpha = solid)
+            listOf(g.body, g.notch, g.tape).forEach { path ->
+                drawPath(trim(path, cassette), ink, style = Stroke(g.stroke, cap = StrokeCap.Round))
+            }
+            // I rulli e la testina saltano fuori quando il nastro arriva.
+            val pins = easeOutBack((t - T_CAS1 + 0.15f) / 0.25f, 3f)
+            if (pins > 0f) {
+                for (o in listOf(g.roller1, g.roller2)) {
+                    drawCircle(ink, g.rollerR * pins, o)
+                    drawCircle(colors.background.copy(alpha = solid), g.rollerR * 0.5f * pins, o)
                 }
+                val head = Size(g.reel * 0.24f * pins, g.reel * 0.16f * pins)
+                drawRect(colors.ink.copy(alpha = solid), Offset(g.c.x - head.width / 2, g.rollerY - head.height / 2), head)
             }
         }
-    }
 
-    // ---- il resto della cassetta: corpo, nastro, rulli, testina, che si disegnano
-    if (cassette > 0f && solid > 0f) {
-        val ink = colors.inkSecondary.copy(alpha = solid)
-        listOf(g.body, g.notch, g.tape).forEach { path ->
-            drawPath(trim(path, cassette), ink, style = Stroke(g.stroke, cap = StrokeCap.Round))
-        }
-        for (o in listOf(g.roller1, g.roller2)) {
-            drawCircle(ink.copy(alpha = ink.alpha * cassette), g.rollerR, o)
-            drawCircle(colors.background.copy(alpha = solid * cassette), g.rollerR * 0.5f, o)
-        }
-        val head = Size(g.reel * 0.24f, g.reel * 0.16f)
-        drawRect(colors.ink.copy(alpha = solid * cassette), Offset(g.c.x - head.width / 2, g.rollerY - head.height / 2), head)
+        // ---- il pallino d'accento finché c'è la cassetta
+        if (dissolve <= 0f) drawAccentEarly(g, pop, discIn, m, spread, colors)
     }
 
     // ---- i puntini: dalle linee della cassetta alle lettere
@@ -249,19 +272,21 @@ private fun DrawScope.drawIntro(g: IntroGeometry, t: Float, colors: xaos.desktop
         val logo = logoTransform(g, t)
         for (i in 0 until n) {
             val target = targets[i * targets.size / n]
-            // Partono un po' sfasati, da sinistra: la scritta si compone come un'onda.
-            val f = smooth((t - T_FLY0 - 0.22f * i / n) / (T_FLY1 - T_FLY0 - 0.22f))
-            val from = g.sources[i]
-            val lift = sin(f * PI.toFloat()) * g.pitch * 1.6f * if (i % 2 == 0) 1f else -1f
+            // Partono un po' sfasati, da sinistra: la scritta si compone come
+            // un'onda, e ogni puntino supera la sua casella e ci ricade.
+            val x = (t - T_FLY0 - 0.22f * i / n) / (T_FLY1 - T_FLY0 - 0.22f)
+            val f = easeOutBack(x, 1.7f)
+            val from = g.boingMapped(g.sources[i], boing)
+            val lift = sin(x.coerceIn(0f, 1f) * PI.toFloat()) * g.pitch * 1.6f * if (i % 2 == 0) 1f else -1f
             val p = from + (target - from) * f + Offset(0f, lift)
             val r = g.tinyDot + (g.pitch * 0.36f - g.tinyDot) * f
             drawCircle(colors.ink.copy(alpha = dissolve), r * logo.scale, logo.map(p))
         }
+        drawAccentLate(g, t, dissolve, colors)
     }
-
-    // ---- il pallino d'accento: dal centro al disco, alle bobine, al suo posto
-    drawAccent(g, t, pop, discIn, m, dissolve, colors)
 }
+
+private fun IntroGeometry.boingMapped(p: Offset, boing: Float) = c + (p - c) * boing
 
 /** La scritta, dal centro al logo della barra laterale. */
 private class LogoTransform(val from: Rect, val to: Rect?, val k: Float) {
@@ -274,36 +299,68 @@ private class LogoTransform(val from: Rect, val to: Rect?, val k: Float) {
 }
 
 private fun logoTransform(g: IntroGeometry, t: Float) =
-    LogoTransform(g.word, IntroTargets.logo, smooth((t - T_MOVE0) / (T_MOVE1 - T_MOVE0)))
+    LogoTransform(g.word, IntroTargets.logo, easeOutBack((t - T_MOVE0) / (T_MOVE1 - T_MOVE0), 1.2f))
 
-private fun DrawScope.drawAccent(g: IntroGeometry, t: Float, pop: Float, discIn: Float, m: Float, dissolve: Float, colors: xaos.desktop.theme.XaosPalette) {
+/** Il pallino, poi l'etichetta del disco, poi il centro delle due bobine. */
+private fun DrawScope.drawAccentEarly(g: IntroGeometry, pop: Float, discIn: Float, m: Float, spread: Float, colors: xaos.desktop.theme.XaosPalette) {
     if (pop <= 0f) return
+    val label = g.dotR + (g.disc * 0.3f - g.dotR) * discIn
+    val r = (label + (g.hub * 0.25f - label) * m) * pop
+    for (side in listOf(-1f, 1f)) drawCircle(colors.accent, r, g.c + Offset(side * g.split * spread, 0f))
+    if (m < 0.5f && discIn > 0f) drawCircle(colors.background, r * 0.12f * (1f - m * 2f), g.c)
+}
+
+/**
+ * Le due bobine si sciolgono e i loro centri si riuniscono in un pallino solo,
+ * fra la A e la O. Poi salta al suo posto dopo la S, ci rimbalza due volte e
+ * a ogni contatto si schiaccia un po'.
+ */
+private fun DrawScope.drawAccentLate(g: IntroGeometry, t: Float, dissolve: Float, colors: xaos.desktop.theme.XaosPalette) {
     val accent = colors.accent
-    val dotR = with(this) { 8.dp.toPx() }
-    if (dissolve <= 0f) {
-        // Il pallino, poi l'etichetta del disco, poi il centro delle due bobine.
-        val label = dotR + (g.disc * 0.3f - dotR) * discIn
-        val r = (label + (g.hub * 0.25f - label) * m) * pop
-        for (side in listOf(-1f, 1f)) drawCircle(accent, r, g.c + Offset(side * g.split * m, 0f))
-        if (m < 0.5f && discIn > 0f) drawCircle(colors.background, r * 0.12f * (1f - m * 2f), g.c)
-        return
-    }
-    // Le due bobine si sciolgono e i loro centri si riuniscono in un pallino solo, fra la A e la O.
-    val hop = smooth((t - T_HOP0) / (T_HOP1 - T_HOP0))
     val logo = logoTransform(g, t)
     val start = g.hub * 0.25f
-    val r = start + (g.dotFinalR - start) * dissolve
-    if (hop <= 0f) {
+    val jump = ((t - T_HOP0) / (T_HOP1 - T_HOP0)).coerceIn(0f, 1f)
+    if (t < T_HOP0) {
+        val r = start + (g.dotFinalR - start) * dissolve
+        // Si raccoglie prima di saltare.
+        val crouch = smooth((t - T_HOP0 + 0.12f) / 0.12f) * 0.35f
         for (side in listOf(-1f, 1f)) {
             val p = g.c + Offset(side * g.split * (1f - dissolve), 0f)
-            drawCircle(accent, r * logo.scale, logo.map(p))
+            drawBlob(accent, logo.map(p), r * logo.scale, crouch)
         }
         return
     }
-    // Poi salta al suo posto, dopo la S.
-    val arc = sin(hop * PI.toFloat()) * g.pitch * 5.5f
-    val p = g.c + (g.dotFinal - g.c) * hop - Offset(0f, arc)
-    drawCircle(accent, g.dotFinalR * logo.scale, logo.map(p))
+    val r = g.dotFinalR * logo.scale
+    if (t < T_HOP1) {
+        // Una parabola, più veloce in salita e in discesa, lenta in cima.
+        val p = g.c + (g.dotFinal - g.c) * smooth(jump) - Offset(0f, 4f * jump * (1f - jump) * g.pitch * 5.5f)
+        // Allungato mentre vola, schiacciato quando parte e quando tocca.
+        val squash = contact(jump) * 0.35f - (1f - contact(jump)) * 0.12f
+        drawBlob(accent, logo.map(p), r, squash)
+        return
+    }
+    // I rimbalzi dopo l'atterraggio, sempre più bassi.
+    var dt = t - T_HOP1
+    for (b in BOUNCES) {
+        if (dt < b.first) {
+            val u = dt / b.first
+            val p = g.dotFinal - Offset(0f, 4f * u * (1f - u) * g.pitch * b.second)
+            drawBlob(accent, logo.map(p), r, contact(u) * 0.3f * b.second / BOUNCES[0].second)
+            return
+        }
+        dt -= b.first
+    }
+    drawBlob(accent, logo.map(g.dotFinal), r, 0f)
+}
+
+/** Quanto si è vicini a un contatto (inizio o fine di un salto): 1 al contatto, 0 a metà. */
+private fun contact(u: Float) = (1f - min(u, 1f - u) / 0.22f).coerceIn(0f, 1f)
+
+/** Un pallino schiacciato di [squash] (negativo: allungato), appoggiato sulla sua base. */
+private fun DrawScope.drawBlob(color: androidx.compose.ui.graphics.Color, center: Offset, r: Float, squash: Float) {
+    val w = r * (1f + squash)
+    val h = r * (1f - squash)
+    drawOval(color, Offset(center.x - w, center.y + r - 2 * h), Size(2 * w, 2 * h))
 }
 
 /** I puntini dello sfondo si accendono con un'onda che parte dal centro; il fronte è d'accento. */
@@ -317,7 +374,7 @@ private fun DrawScope.drawWave(g: IntroGeometry, t: Float, colors: xaos.desktop.
         val on = ((front - d) / WAVE_SOFT_PX).coerceIn(0f, 1f)
         levels[min(3, (on * 4).toInt())] += g.grid[i]
         val crest = 1f - abs(front - d) / WAVE_FRONT_PX
-        if (crest > 0f) drawCircle(colors.accent.copy(alpha = 0.85f * crest), g.crestDot, g.grid[i])
+        if (crest > 0f) drawCircle(colors.accent.copy(alpha = 0.85f * crest), g.crestDot * (1f + 0.6f * crest), g.grid[i])
     }
     levels.forEachIndexed { level, points ->
         if (points.isNotEmpty()) {
@@ -343,29 +400,54 @@ private fun easeOutCubic(x: Float): Float {
     return 1f - v * v * v
 }
 
+/** Arriva oltre la fine e ci torna: [over] dice quanto la supera. */
+private fun easeOutBack(x: Float, over: Float = 1.7f): Float {
+    val v = x.coerceIn(0f, 1f) - 1f
+    return 1f + (over + 1f) * v * v * v + over * v * v
+}
+
+/** Una molla: supera la fine di circa il 13%, oscilla un paio di volte e si ferma lì. */
+private fun spring(x: Float): Float {
+    val v = x.coerceIn(0f, 1f)
+    if (v >= 1f) return 1f
+    return 1f - exp(-5f * v) * cos(2.5f * PI.toFloat() * v)
+}
+
+/** Un colpo che parte da 0, sale, scende un po' sotto e torna a 0. */
+private fun wobble(x: Float): Float {
+    if (x <= 0f || x >= 1f) return 0f
+    return exp(-3f * x) * sin(3f * PI.toFloat() * x)
+}
+
 private operator fun Offset.times(f: Float) = Offset(x * f, y * f)
 
-// I tempi, in secondi dall'apertura della finestra.
+// I tempi, in secondi da quando l'interfaccia è pronta sotto.
 /** Il passo massimo dell'orologio dell'animazione, in secondi. */
 private const val MAX_STEP = 1f / 30f
-private const val T_DISC0 = 0.28f
-private const val T_DISC1 = 0.78f
-private const val T_WAVE0 = 0.30f
+private const val T_POP0 = 0f
+private const val T_POP1 = 0.22f
+private const val T_DISC0 = 0.2f
+private const val T_DISC1 = 0.8f
+private const val T_WAVE0 = 0.2f
 private const val T_WAVE = 1.4f
-private const val T_SPLIT0 = 0.85f
-private const val T_SPLIT1 = 1.4f
-private const val T_CAS0 = 1.05f
-private const val T_CAS1 = 1.5f
-private const val T_DISS0 = 1.6f
-private const val T_DISS1 = 1.85f
-private const val T_FLY0 = 1.8f
-private const val T_FLY1 = 2.45f
-private const val T_HOP0 = 2.45f
-private const val T_HOP1 = 2.8f
-private const val T_MOVE0 = 2.85f
-private const val T_MOVE1 = 3.3f
-private const val T_FADE = 3.25f
-private const val T_END = 3.65f
+private const val T_SPLIT0 = 0.8f
+private const val T_SPLIT1 = 1.45f
+private const val T_CAS0 = 0.95f
+private const val T_CAS1 = 1.4f
+private const val T_BOING0 = 1.35f
+private const val T_BOING1 = 1.75f
+private const val T_DISS0 = 1.65f
+private const val T_DISS1 = 1.9f
+private const val T_FLY0 = 1.85f
+private const val T_FLY1 = 2.5f
+private const val T_HOP0 = 2.5f
+private const val T_HOP1 = 2.84f
+/** I rimbalzi dopo il salto: durata in secondi e altezza in puntini della scritta. */
+private val BOUNCES = listOf(0.2f to 1.3f, 0.13f to 0.45f)
+private const val T_MOVE0 = 3.2f
+private const val T_MOVE1 = 3.65f
+private const val T_FADE = 3.55f
+private const val T_END = 3.95f
 
 private const val SOURCES = 160
 private const val WAVE_SOFT_PX = 90f

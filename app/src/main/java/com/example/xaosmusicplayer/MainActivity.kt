@@ -101,7 +101,15 @@ class MainActivity : ComponentActivity() {
             val custom by themeStore.custom.collectAsStateWithLifecycle()
             LaunchedEffect(dark, custom) { applySystemBars(dark, custom) }
             XaosMusicPlayerTheme(darkTheme = dark, custom = custom) {
-                XaosApp()
+                androidx.compose.foundation.layout.Box {
+                    XaosApp()
+                    // L'animazione d'avvio, sopra l'app che intanto si compone.
+                    var intro by remember { mutableStateOf(!com.example.xaosmusicplayer.ui.components.IntroState.played) }
+                    if (intro) com.example.xaosmusicplayer.ui.components.StartupIntro(onFinished = {
+                        com.example.xaosmusicplayer.ui.components.IntroState.played = true
+                        intro = false
+                    })
+                }
             }
         }
     }
@@ -798,7 +806,7 @@ private fun DestinationContent(
                         onArtworkClick = ::launchPicker,
                         actions = {
                             CircleIconButton(icon = XaosIcons.Edit, contentDescription = t("Modifica playlist"), onClick = { editing = true })
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(com.example.xaosmusicplayer.ui.theme.Gap.inline))
                             CircleIconButton(icon = XaosIcons.Delete, contentDescription = t("Elimina playlist"), onClick = { deleting = true })
                         },
                     )

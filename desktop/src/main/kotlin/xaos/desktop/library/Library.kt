@@ -218,6 +218,22 @@ class Library(private val indexFile: File) {
         _scan.value = ScanState.Idle
     }
 
+    /**
+     * Rilegge solo i file [paths], per esempio dopo averci scritto un testo.
+     * Niente giro delle cartelle e una sola pubblicazione: con la musica su un
+     * disco meccanico una rilettura completa ogni tanto basta a far
+     * inciampare il brano che suona.
+     */
+    suspend fun reread(paths: Collection<String>) = withContext(Dispatchers.IO) {
+        if (paths.isEmpty()) return@withContext
+        val fresh = paths.toSet().mapNotNull { p -> File(p).takeIf { it.isFile }?.let(::readTrack) }.associateBy { it.path }
+        val all = synchronized(this@Library) {
+            val (roots, tracks) = local
+            tracks.map { fresh[it.path] ?: it }.also { publish(roots, it) }
+        }
+        writeIndex(all)
+    }
+
     private fun albumKey(track: Track) = LibrarySnapshot.albumKey(track)
     private fun songKey(track: Track) = LibrarySnapshot.songKey(track)
 

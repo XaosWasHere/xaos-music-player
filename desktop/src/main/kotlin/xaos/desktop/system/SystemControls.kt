@@ -59,7 +59,11 @@ object SystemControls {
  * e passa tutti gli altri a quello di AWT. Tutte le chiamate COM avvengono lì
  * dentro, sul thread della finestra, come vuole Windows.
  */
-class TaskbarButtons private constructor(private val window: java.awt.Window, private val player: Player) {
+class TaskbarButtons private constructor(
+    private val window: java.awt.Window,
+    private val player: Player,
+    private val onMinimize: () -> Boolean,
+) {
 
     private val hwnd = WinDef.HWND(Native.getWindowPointer(window))
     private val user32 = User32.INSTANCE
@@ -75,6 +79,13 @@ class TaskbarButtons private constructor(private val window: java.awt.Window, pr
         try {
             when (msg) {
                 buttonCreated -> { added = false; addButtons() }
+                // "Riduci a icona" (pulsante, barra delle applicazioni, menu
+                // della finestra): se si passa al miniplayer, la finestra non
+                // si riduce affatto, così Windows non anima una riduzione che
+                // poi andrebbe disfatta.
+                WM_SYSCOMMAND -> if ((wParam.toLong() and 0xFFF0) == SC_MINIMIZE && onMinimize()) {
+                    return@WindowProc WinDef.LRESULT(0)
+                }
                 WM_APP_ADD -> addButtons()
                 WM_APP_UPDATE -> updatePlayButton()
                 WM_COMMAND -> if ((wParam.toLong() shr 16) and 0xFFFF == THBN_CLICKED.toLong()) {
@@ -191,6 +202,8 @@ class TaskbarButtons private constructor(private val window: java.awt.Window, pr
         private val CLSID_TASKBAR_LIST = Guid.CLSID("{56FDF344-FD6D-11d0-958A-006097C9A090}")
         private val IID_TASKBAR_LIST3 = Guid.GUID.fromString("{EA1AFB91-9E28-4B86-90E9-9E9F8A5EEFAF}")
         private const val WM_COMMAND = 0x0111
+        private const val WM_SYSCOMMAND = 0x0112
+        private const val SC_MINIMIZE = 0xF020L
         private const val WM_APP_ADD = 0x8000 + 0x51
         private const val WM_APP_UPDATE = 0x8000 + 0x52
         private const val THBN_CLICKED = 0x1800
@@ -209,10 +222,14 @@ class TaskbarButtons private constructor(private val window: java.awt.Window, pr
             "previous" to "M6 6h2v12H6zm3.5 6l8.5 6V6z",
         )
 
-        /** Da chiamare con la finestra già visibile. Fuori da Windows non fa niente. */
-        fun install(window: java.awt.Window, player: Player, scope: CoroutineScope): TaskbarButtons? {
+        /**
+         * Da chiamare con la finestra già visibile. Fuori da Windows non fa niente.
+         * [onMinimize] arriva dal thread dei messaggi di Windows quando si chiede
+         * di ridurre la finestra: vero se ci pensa lui, e allora non si riduce.
+         */
+        fun install(window: java.awt.Window, player: Player, scope: CoroutineScope, onMinimize: () -> Boolean = { false }): TaskbarButtons? {
             if (!System.getProperty("os.name").orEmpty().startsWith("Windows")) return null
-            return runCatching { TaskbarButtons(window, player).also { it.install() } }.getOrNull()?.also { tb ->
+            return runCatching { TaskbarButtons(window, player, onMinimize).also { it.install() } }.getOrNull()?.also { tb ->
                 scope.launch { player.isPlaying.collect { tb.refresh() } }
             }
         }
