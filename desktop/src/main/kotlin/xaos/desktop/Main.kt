@@ -191,6 +191,14 @@ private fun runApp(openFiles: List<File>) = application {
     SingleInstance.onOpenFile = ::openTheme
     LaunchedEffect(Unit) { openFiles.forEach(::openTheme) }
 
+    // Lo spazio fa quello che fa il pulsante play della barra: se suona il
+    // telefono, il comando va a lui.
+    fun togglePlayback() {
+        val phone = beam.connect.activePhone.value
+        if (phone != null) beam.connect.sendToPhone(phone.name, xaos.desktop.beam.BeamCommand("toggle"))
+        else player.togglePlayPause()
+    }
+
     // Il player a tutto schermo è una finestra sua (la apre XaosDesktopApp);
     // chiudendola si torna davanti alla finestra principale.
     fun setFullscreen(on: Boolean) {
@@ -213,8 +221,10 @@ private fun runApp(openFiles: List<File>) = application {
         state = windowState,
         visible = !mini,
         // F11 apre il player a schermo intero; nella sua finestra lo richiude.
+        // Lo spazio è play/pausa, qualunque pulsante abbia il fuoco.
         onPreviewKeyEvent = { event ->
-            if (event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && event.key == androidx.compose.ui.input.key.Key.F11) {
+            if (xaos.desktop.ui.SpaceKey.handle(event, ::togglePlayback)) true
+            else if (event.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && event.key == androidx.compose.ui.input.key.Key.F11) {
                 setFullscreen(true); true
             } else false
         },
@@ -400,6 +410,7 @@ private fun MiniPlayerWindow(
         title = "Xaos",
         icon = icon,
         undecorated = true,
+        onPreviewKeyEvent = { xaos.desktop.ui.SpaceKey.handle(it, player::togglePlayPause) },
         transparent = true,
         resizable = false,
         alwaysOnTop = true,

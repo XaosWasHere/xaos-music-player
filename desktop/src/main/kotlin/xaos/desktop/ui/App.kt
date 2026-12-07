@@ -225,10 +225,16 @@ fun XaosDesktopApp(
             undecorated = true,
             resizable = false,
             onPreviewKeyEvent = { event ->
+                // Lo spazio come il pulsante play: se suona il telefono, va a lui.
+                val spaced = SpaceKey.handle(event) {
+                    val phone = beam.connect.activePhone.value
+                    if (phone != null) beam.connect.sendToPhone(phone.name, xaos.desktop.beam.BeamCommand("toggle"))
+                    else player.togglePlayPause()
+                }
+                if (spaced) return@Window true
                 if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@Window false
                 when (event.key) {
                     androidx.compose.ui.input.key.Key.Escape, androidx.compose.ui.input.key.Key.F11 -> { onFullscreenChange(false); true }
-                    androidx.compose.ui.input.key.Key.Spacebar -> { player.togglePlayPause(); true }
                     androidx.compose.ui.input.key.Key.DirectionRight -> { player.seekBy(10_000); true }
                     androidx.compose.ui.input.key.Key.DirectionLeft -> { player.seekBy(-10_000); true }
                     else -> false
@@ -636,7 +642,7 @@ private fun TopBar(
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.ink),
                     cursorBrush = SolidColor(colors.accentInk),
                     keyboardActions = KeyboardActions.Default,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().typingArea(),
                 )
             }
             if (query.isNotEmpty()) {

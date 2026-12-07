@@ -385,7 +385,7 @@ fun LyricsScreen(track: Track?, onSaved: () -> Unit, onCancel: () -> Unit) {
                         onValueChange = { text = it },
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.ink),
                         cursorBrush = SolidColor(colors.accentInk),
-                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).typingArea(),
                     )
                 }
             }

@@ -551,7 +551,7 @@ fun XaosTextField(
                 interactionSource = focus,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.ink),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accentInk),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().typingArea(),
             )
         }
     }

@@ -597,7 +597,7 @@ private fun PhoneCard(prefs: SettingsData, settings: Settings, onPickImportFolde
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.ink),
                     cursorBrush = SolidColor(colors.accentInk),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().typingArea(),
                 )
             }
             PillButton(
